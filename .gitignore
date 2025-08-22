@@ -1,0 +1,42 @@
+# Node modules
+backend/node_modules/
+blockchain/node_modules/
+MedicryptClient/node_modules/
+
+# Build output
+blockchain/build/
+MedicryptClient/dist/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env
+
+# IDE files
+.vscode/
+.idea/
+
+# Ganache DB
+blockchain/ganache-data/
+
+# Misc
+*.swp
+*.swo
+
+# Angular build
+MedicryptClient/tmp/
+MedicryptClient/.angular/
+
+# Truffle artifacts
+blockchain/build/
+
+# Coverage
+coverage/
+
+# Other
+backend/.env
