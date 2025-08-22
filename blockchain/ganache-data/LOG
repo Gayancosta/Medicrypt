@@ -1,5 +1,5 @@
-2025/08/22-19:57:22.857 cc8 Recovering log #147
-2025/08/22-19:57:22.914 cc8 Level-0 table #153: started
-2025/08/22-19:57:22.925 cc8 Level-0 table #153: 527223 bytes OK
-2025/08/22-19:57:22.942 cc8 Delete type=0 #147
-2025/08/22-19:57:22.942 cc8 Delete type=3 #145
+2025/08/22-21:56:04.744 7f8 Recovering log #154
+2025/08/22-21:56:04.744 7f8 Level-0 table #156: started
+2025/08/22-21:56:04.748 7f8 Level-0 table #156: 10277 bytes OK
+2025/08/22-21:56:04.756 7f8 Delete type=0 #154
+2025/08/22-21:56:04.757 7f8 Delete type=3 #152

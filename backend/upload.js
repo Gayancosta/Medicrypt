@@ -31,3 +31,5 @@ async function uploadFile(req, res) {
     res.status(500).json({ error: "Upload failed" });
   }
 }
+
+module.exports={uploadFile}

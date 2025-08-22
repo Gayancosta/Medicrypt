@@ -1,17 +1,5 @@
-2025/08/22-13:40:33.786 1124 Recovering log #144
-2025/08/22-13:40:33.786 1124 Level-0 table #146: started
-2025/08/22-13:40:33.802 1124 Level-0 table #146: 9674 bytes OK
-2025/08/22-13:40:33.815 1124 Delete type=0 #144
-2025/08/22-13:40:33.815 1124 Delete type=3 #142
-2025/08/22-13:56:38.021 214c Compacting 2@0 + 3@1 files
-2025/08/22-13:56:38.050 214c Generated table #148@0: 6657 keys, 2123110 bytes
-2025/08/22-13:56:38.078 214c Generated table #149@0: 6126 keys, 2122107 bytes
-2025/08/22-13:56:38.110 214c Generated table #150@0: 4053 keys, 2120177 bytes
-2025/08/22-13:56:38.114 214c Generated table #151@0: 12 keys, 11047 bytes
-2025/08/22-13:56:38.114 214c Compacted 2@0 + 3@1 files => 6376441 bytes
-2025/08/22-13:56:38.117 214c compacted to: files[ 0 5 0 0 0 0 0 ]
-2025/08/22-13:56:38.117 214c Delete type=2 #138
-2025/08/22-13:56:38.117 214c Delete type=2 #139
-2025/08/22-13:56:38.118 214c Delete type=2 #140
-2025/08/22-13:56:38.118 214c Delete type=2 #143
-2025/08/22-13:56:38.118 214c Delete type=2 #146
+2025/08/22-19:57:22.857 cc8 Recovering log #147
+2025/08/22-19:57:22.914 cc8 Level-0 table #153: started
+2025/08/22-19:57:22.925 cc8 Level-0 table #153: 527223 bytes OK
+2025/08/22-19:57:22.942 cc8 Delete type=0 #147
+2025/08/22-19:57:22.942 cc8 Delete type=3 #145
