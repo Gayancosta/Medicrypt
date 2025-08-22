@@ -1,0 +1,160 @@
+<section class="access-management-page">
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+      <h1 class="page-title">Manage Record Access</h1>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading access permissions...</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div *ngIf="!loading" class="summary-cards">
+      <div class="summary-card active-access">
+        <div class="summary-icon">👥</div>
+        <div class="summary-content">
+          <h3>Active Access</h3>
+          <p class="summary-count">{{ getActiveAccessCount() }} users</p>
+          <p class="summary-note">Currently have access</p>
+        </div>
+      </div>
+
+      <div class="summary-card permissions">
+        <div class="summary-icon">🔐</div>
+        <div class="summary-content">
+          <h3>Total Permissions</h3>
+          <p class="summary-count">
+            {{ getTotalPermissionsGranted() }} permissions
+          </p>
+          <p class="summary-note">Across all users</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Access Management Card -->
+    <div *ngIf="!loading" class="access-card">
+      <div class="card-header">
+        <h2>Users with Access</h2>
+        <p class="card-subtitle">Manage who can view your medical records</p>
+      </div>
+
+      <!-- Upload Section -->
+      <div class="upload-section">
+        <h3>Upload New Document</h3>
+        <input type="file" (change)="onFileSelected($event)" />
+
+        <!-- Category selection -->
+        <select [(ngModel)]="selectedCategory">
+          <option value="">-- Select Category --</option>
+          <option value="Lab Report">Lab Report</option>
+          <option value="Scan">Scan</option>
+          <option value="Prescription">Prescription</option>
+          <option value="Insurance">Insurance</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <button (click)="upload()">Upload</button>
+      </div>
+
+      <!-- File Access List -->
+      <div *ngIf="filesWithAccess.length > 0; else noAccess">
+        <div *ngFor="let file of filesWithAccess" class="access-item">
+          <div class="file-info m-5">
+            <div class="file-icon">📄</div>
+            <div class="file-details">
+              <h3 class="file-name">{{ formatFilename(file.filename) }}</h3>
+              <p class="file-category">Category: {{ file.category }}</p>
+              <div>
+                <p class="file-type">File Type: {{ file.type }}</p>
+                <button (click)="viewOwnFile(file)" class="btn-view">
+                  View
+                </button>
+              </div>
+              <p class="shared-with">Shared With:</p>
+              <ul>
+                <li *ngFor="let requester of file.requests">
+                  <span class="requester-name">{{
+                    requester.name || requester.address
+                  }}</span>
+                  &mdash;
+                  <span class="requester-role">{{
+                    getRoleName(requester.role)
+                  }}</span>
+
+                  <!-- Only show duration input when granting access -->
+                  <div
+                    *ngIf="!requester.hasAccess"
+                    class="grant-access-section"
+                  >
+                    <label>
+                      Duration (seconds, 0 = unlimited):
+                      <input
+                        type="number"
+                        [(ngModel)]="selectedAccessDuration"
+                        min="0"
+                      />
+                    </label>
+                    <button
+                      (click)="
+                        grantAccess(
+                          file.storjPath,
+                          requester.address,
+                          selectedAccessDuration
+                        )
+                      "
+                      class="btn-grant"
+                    >
+                      Grant
+                    </button>
+                  </div>
+
+                  <button
+                    *ngIf="requester.hasAccess"
+                    (click)="revokeAccess(file.storjPath, requester.address)"
+                    class="btn-revoke"
+                  >
+                    Revoke
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noAccess>
+        <div class="no-access-state">
+          <div class="no-access-icon">🔒</div>
+          <h3>No Active Access Permissions</h3>
+          <p>
+            You have not granted access to any files yet. When users request
+            access, they will appear here for you to manage.
+          </p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Help Section -->
+    <div class="help-section">
+      <h3>About Access Management</h3>
+      <div class="help-content">
+        <div class="help-item">
+          <strong>Full Access:</strong> User can view all your medical records,
+          lab results, prescriptions, and insurance claims.
+        </div>
+        <div class="help-item">
+          <strong>Limited Access:</strong> User can only view specific types of
+          records you've approved.
+        </div>
+        <div class="help-item">
+          <strong>Revoking Access:</strong> You can revoke a user's access at
+          any time. They will be notified of the change.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

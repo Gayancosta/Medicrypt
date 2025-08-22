@@ -1,0 +1,82 @@
+<section>
+  <div class="container m-5">
+    <h2 class="title">Appointment Requests</h2>
+
+    <div *ngIf="loading" class="loading">Loading appointments...</div>
+    <div *ngIf="error" class="error">{{ error }}</div>
+
+    <div *ngIf="doctor" class="welcome">
+      <p>Welcome, Dr. {{ doctor.firstName }} {{ doctor.lastName }}</p>
+    </div>
+
+    <!-- No Requests Message -->
+    <div *ngIf="pendingRequests.length === 0 && !loading" class="no-requests">
+      <p>No appointment requests at the moment.</p>
+    </div>
+  </div>
+
+  <!-- Appointment Requests (PENDING only) -->
+  <div
+    *ngIf="pendingRequests.length > 0"
+    class="notification-card appointment-requests m-5"
+  >
+    <h2><i class="icon calendar-icon"></i> Appointment Requests</h2>
+    <div
+      *ngFor="let appt of pendingRequests"
+      class="notification-item appointment-request"
+    >
+      <p>
+        <strong>{{ appt.patientName }}</strong> requested an appointment on
+        {{ appt.date }} at {{ appt.time }}.
+      </p>
+      <p><strong>Reason:</strong> {{ appt.reason || "N/A" }}</p>
+      <div class="action-buttons">
+        <button
+          (click)="respondToAppointment(appt.id, true)"
+          class="btn btn-approve"
+        >
+          Accept
+        </button>
+        <button
+          (click)="respondToAppointment(appt.id, false)"
+          class="btn btn-deny"
+        >
+          Decline
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accepted Appointments Schedule -->
+  <div *ngIf="acceptedAppointments.length > 0" class="schedule m-5">
+    <h2><i class="icon schedule-icon"></i> Scheduled Appointments</h2>
+    <table class="schedule-table table-striped">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Patient Name</th>
+          <th>Reason</th>
+          <th>Actions</th>
+          <!-- Add action column -->
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let appt of acceptedAppointments">
+          <td>{{ appt.date }}</td>
+          <td>{{ appt.time }}</td>
+          <td>{{ appt.patientName }}</td>
+          <td>{{ appt.reason || "N/A" }}</td>
+          <td>
+            <button
+              class="btn btn-primary btn-sm"
+              (click)="goToAppointmentPage(appt)"
+            >
+              Manage
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

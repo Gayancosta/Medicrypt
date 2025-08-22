@@ -1,0 +1,118 @@
+<section id="departments" class="departments w-full max-w-5xl">
+  <div class="container mx-auto">
+    <div class="section-title">
+      <h2>Departments</h2>
+      <p>
+        At Medicrypt, we are committed to advancing healthcare through specialization and innovation.
+        Our departments cover a broad spectrum of medical expertise, each playing a crucial role in
+        delivering accurate, secure, and efficient care backed by our decentralized system.
+      </p>
+    </div>
+
+    <div class="row">
+      <!-- Left nav -->
+      <div class="col-lg-3">
+        <ul class="nav nav-tabs flex-column">
+          <li class="nav-item">
+            <button class="nav-link" type="button"
+                    (click)="setActive('tab-1', $event)"
+                    [class.active]="isActive('tab-1')">Cardiology</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" type="button"
+                    (click)="setActive('tab-2', $event)"
+                    [class.active]="isActive('tab-2')">Neurology</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" type="button"
+                    (click)="setActive('tab-3', $event)"
+                    [class.active]="isActive('tab-3')">Hepatology</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" type="button"
+                    (click)="setActive('tab-4', $event)"
+                    [class.active]="isActive('tab-4')">Pediatrics</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" type="button"
+                    (click)="setActive('tab-5', $event)"
+                    [class.active]="isActive('tab-5')">Ophthalmologist</button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Right content -->
+      <div class="col-lg-9 mt-4 mt-lg-0">
+        <div class="tab-content">
+
+          <div class="tab-pane dept-pane" id="tab-1" [class.active]="isActive('tab-1')">
+            <div class="row">
+              <div class="col-lg-8 details order-2 order-lg-1">
+                <h3>Cardiology</h3>
+                <p>Cardiology is the study and treatment of disorders of the heart and the blood vessels. A person with heart disease or cardiovascular disease may be referred to a cardiologist. Cardiology is a branch of internal medicine. A cardiologist is not the same as a cardiac surgeon.</p>
+              </div>
+              <div class="col-lg-4 text-center order-1 order-lg-2">
+                <img src="assets/img/departments-1.jpg" alt="Cardiology" class="img-fluid"
+                     onerror="this.src='https://placehold.co/300x200/e9ecef/6c757d?text=Image+Not+Found'">
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane dept-pane" id="tab-2" [class.active]="isActive('tab-2')">
+            <div class="row">
+              <div class="col-lg-8 details order-2 order-lg-1">
+                <h3>Neurology</h3>
+                <p>A neurologist is a physician specializing in neurology and trained to investigate, or diagnose and treat neurological disorders. Neurologists may also be involved in clinical research, clinical trials, and basic or translational research. While neurology is a nonsurgical specialty, its corresponding surgical specialty is neurosurgery.</p>
+              </div>
+              <div class="col-lg-4 text-center order-1 order-lg-2">
+                <img src="assets/img/departments-2.jpg" alt="Neurology" class="img-fluid"
+                     onerror="this.src='https://placehold.co/300x200/e9ecef/6c757d?text=Image+Not+Found'">
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane dept-pane" id="tab-3" [class.active]="isActive('tab-3')">
+            <div class="row">
+              <div class="col-lg-8 details order-2 order-lg-1">
+                <h3>Hepatology</h3>
+                <p>Hepatology is a branch of medicine concerned with the study, prevention, diagnosis and management of diseases that affect the liver, gallbladder, biliary tree and pancreas. The term hepatology is derived from the Greek words “hepatikos” and “logia,” which mean liver and study, respectively.</p>
+              </div>
+              <div class="col-lg-4 text-center order-1 order-lg-2">
+                <img src="assets/img/departments-3.jpg" alt="Hepatology" class="img-fluid"
+                     onerror="this.src='https://placehold.co/300x200/e9ecef/6c757d?text=Image+Not+Found'">
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane dept-pane" id="tab-4" [class.active]="isActive('tab-4')">
+            <div class="row">
+              <div class="col-lg-8 details order-2 order-lg-1">
+                <h3>Pediatrics</h3>
+                <p>Pediatrics is the branch of medicine that involves the medical care of diseases. The American Academy of Pediatrics recommends people be under pediatric care through the age of 21. In the United Kingdom, pediatrics covers patients until age 18.</p>
+              </div>
+              <div class="col-lg-4 text-center order-1 order-lg-2">
+                <img src="assets/img/departments-4.jpg" alt="Pediatrics" class="img-fluid"
+                     onerror="this.src='https://placehold.co/300x200/e9ecef/6c757d?text=Image+Not+Found'">
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane dept-pane" id="tab-5" [class.active]="isActive('tab-5')">
+            <div class="row">
+              <div class="col-lg-8 details order-2 order-lg-1">
+                <h3>Ophthalmologist</h3>
+                <p>Ophthalmologists are “…medical and osteopathic doctors who provide comprehensive eye care, including medical, surgical and optical care.” In the US, this requires four years of college, four years of medical school, one year general internship, three years of residency, then optional fellowship for 1 to 2 years (typically 12–14 years of education after high school).</p>
+              </div>
+              <div class="col-lg-4 text-center order-1 order-lg-2">
+                <img src="assets/img/departments-5.jpg" alt="Ophthalmology" class="img-fluid"
+                     onerror="this.src='https://placehold.co/300x200/e9ecef/6c757d?text=Image+Not+Found'">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <!-- /Right content -->
+    </div>
+  </div>
+</section>

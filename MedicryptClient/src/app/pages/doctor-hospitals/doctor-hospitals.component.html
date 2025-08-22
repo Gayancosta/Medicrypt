@@ -1,0 +1,61 @@
+<section class="hospitals-section">
+  <!-- Loading -->
+  <div *ngIf="loading">Loading hospitals...</div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <!-- Approved Hospitals -->
+  <div *ngIf="approvedHospitals.length > 0 && !loading" class="mt-5">
+    <h2>Hospitals You're Working At</h2>
+    <div *ngFor="let hospital of approvedHospitals" class="hospital-card mt-4">
+      <h3>{{ hospital.name }} ({{ hospital.hospitalType }})</h3>
+      <p><strong>Branch:</strong> {{ hospital.branch }}</p>
+      <p><strong>Phone:</strong> {{ hospital.phone }}</p>
+      <p><strong>Email:</strong> {{ hospital.email }}</p>
+      <p><strong>Address:</strong> {{ hospital.addressInfo }}</p>
+      <span class="working-label">Working</span>
+      <button class="btn btn-leave" (click)="leaveWork(hospital.address)">
+        Leave
+      </button>
+    </div>
+  </div>
+
+  <!-- Pending Requests -->
+  <div *ngIf="pendingRequests.length > 0 && !loading" class="mt-5">
+    <h2>Pending Requests</h2>
+    <div *ngFor="let hospital of pendingRequests" class="hospital-card mt-4">
+      <h3>{{ hospital.name }} ({{ hospital.hospitalType }})</h3>
+      <p><strong>Branch:</strong> {{ hospital.branch }}</p>
+      <p><strong>Phone:</strong> {{ hospital.phone }}</p>
+      <p><strong>Email:</strong> {{ hospital.email }}</p>
+      <p><strong>Address:</strong> {{ hospital.addressInfo }}</p>
+      <span class="requested-label">Request Sent</span>
+    </div>
+  </div>
+
+  <!-- Available Hospitals -->
+  <div *ngIf="availableHospitals.length > 0 && !loading" class="mt-5">
+    <h2>Available Hospitals</h2>
+    <div *ngFor="let hospital of availableHospitals" class="hospital-card mt-4">
+      <h3>{{ hospital.name }} ({{ hospital.hospitalType }})</h3>
+      <p><strong>Branch:</strong> {{ hospital.branch }}</p>
+      <p><strong>Phone:</strong> {{ hospital.phone }}</p>
+      <p><strong>Email:</strong> {{ hospital.email }}</p>
+      <p><strong>Address:</strong> {{ hospital.addressInfo }}</p>
+      <button (click)="requestToWork(hospital.address)">Request to Work</button>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    *ngIf="
+      !loading &&
+      availableHospitals.length === 0 &&
+      pendingRequests.length === 0 &&
+      approvedHospitals.length === 0
+    "
+  >
+    <p>No hospitals found.</p>
+  </div>
+</section>

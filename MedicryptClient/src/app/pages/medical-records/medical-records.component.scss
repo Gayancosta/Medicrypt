@@ -1,0 +1,341 @@
+.medical-records-page {
+  min-height: 100vh;
+  background: #f8fafc;
+  padding-top: 60px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 0 20px;
+}
+
+// Page Header
+.page-header {
+  margin-bottom: 2rem;
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: #3b82f6;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    padding: 0;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #1f2937;
+    margin: 0;
+  }
+}
+
+// Loading State
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: #6b7280;
+
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e5e7eb;
+    border-top: 3px solid #3b82f6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Records Container
+.records-container {
+  margin-top: 1.5rem;
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// Record Card
+.record-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  padding: 1.5rem;
+  transition: all 0.2s;
+
+  &:hover {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    transform: translateY(-1px);
+  }
+}
+
+.record-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+// Icon Wrapper
+.icon-wrapper {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+
+  &.bg-blue-500 {
+    background: #3b82f6;
+  }
+
+  &.bg-green-500 {
+    background: #10b981;
+  }
+
+  &.bg-purple-500 {
+    background: #8b5cf6;
+  }
+
+  &.bg-red-500 {
+    background: #ef4444;
+  }
+
+  &.bg-orange-500 {
+    background: #f59e0b;
+  }
+
+  &.bg-gray-500 {
+    background: #6b7280;
+  }
+}
+
+.record-icon {
+  font-size: 1.25rem;
+}
+
+// Record Details
+.record-details {
+  flex: 1;
+  min-width: 0; // Allows text to truncate properly
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .record-type {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+  }
+
+  .record-date {
+    font-size: 0.875rem;
+    color: #6b7280;
+    white-space: nowrap;
+  }
+}
+
+.record-body {
+  margin-bottom: 0.75rem;
+}
+
+// File Information
+.file-info {
+  .file-description {
+    color: #4b5563;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .file-link {
+    background: none;
+    border: none;
+    color: #3b82f6;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 500;
+    padding: 0;
+    font-size: inherit;
+
+    &:hover {
+      color: #2563eb;
+      text-decoration: none;
+    }
+  }
+}
+
+// Record Description
+.record-description {
+  color: #4b5563;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.95rem;
+}
+
+// Provider Information
+.provider-info {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin: 0;
+  font-style: italic;
+}
+
+// No Records State
+.no-records {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+  color: #6b7280;
+
+  .no-records-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    font-size: 1rem;
+    margin: 0;
+    max-width: 400px;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.btn-close {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: #6c63ff;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+
+// Responsive Design
+@media (max-width: 768px) {
+  .container {
+    padding: 0 15px;
+  }
+
+  .page-header {
+    .page-title {
+      font-size: 1.75rem;
+    }
+  }
+
+  .record-content {
+    gap: 0.75rem;
+  }
+
+  .icon-wrapper {
+    width: 40px;
+    height: 40px;
+    font-size: 1.25rem;
+  }
+
+  .record-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+
+    .record-date {
+      font-size: 0.8rem;
+    }
+  }
+
+  .record-card {
+    padding: 1rem;
+  }
+
+  .records-list {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header {
+    .page-title {
+      font-size: 1.5rem;
+    }
+  }
+
+  .record-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .icon-wrapper {
+    align-self: flex-start;
+  }
+
+  .file-info,
+  .record-description {
+    font-size: 0.9rem;
+  }
+}

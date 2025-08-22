@@ -1,0 +1,43 @@
+<section class="patient-insurance">
+  <div class="container mt-5">
+    <h1>Medical Insurance</h1>
+    <p *ngIf="loading">Loading insurances...</p>
+
+    <div *ngIf="currentInsurance">
+      <h3>Your Current Insurance</h3>
+      <p>
+        <strong
+          >{{ currentInsurance.insuranceName }} -
+          {{ currentInsurance.branch }}</strong
+        >
+      </p>
+      <p>
+        Registered on:
+        {{
+          currentInsurance.registrationDate
+            ? (currentInsurance.registrationDate * 1000 | date : "mediumDate")
+            : "N/A"
+        }}
+      </p>
+      <p>
+        Status:
+        {{ isInsuranceExpired(currentInsurance) ? "Expired" : "Active" }}
+      </p>
+    </div>
+
+    <h3>Available Plans</h3>
+    <div *ngFor="let plan of allInsurances" class="plan-card">
+      <p>
+        <strong>{{ plan.insuranceName }} - {{ plan.branch }}</strong>
+      </p>
+      <p>Type: {{ plan.insuranceType }}</p>
+      <p>Cover: {{ plan.insuranceCover }}</p>
+      <button [disabled]="!canRegister" (click)="registerInsurance(plan)">
+        Register
+      </button>
+      <span *ngIf="!canRegister && currentInsurance?.address === plan.address">
+        (Current Plan)
+      </span>
+    </div>
+  </div>
+</section>

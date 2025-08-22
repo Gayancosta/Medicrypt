@@ -1,0 +1,227 @@
+<section class="insurance-profile-page">
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+      <div class="header-content">
+        <h1 class="page-title">Insurance Profile</h1>
+        <div class="header-actions">
+          <button *ngIf="isEditing" (click)="cancelEdit()" class="btn-cancel">
+            Cancel
+          </button>
+          <button
+            (click)="isEditing ? saveProfileChanges() : toggleEdit()"
+            [class]="isEditing ? 'btn-save' : 'btn-edit'"
+            [disabled]="loading"
+          >
+            <span *ngIf="loading" class="loading-spinner"></span>
+            {{ isEditing ? "Save Changes" : "Edit Profile" }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="saveSuccess" class="success-message">
+      <i class="icon check-icon"></i>
+      Profile updated successfully!
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading && !insurance" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading insurance profile...</p>
+    </div>
+
+    <!-- Profile Content -->
+    <div *ngIf="insurance" class="profile-content">
+      <!-- Profile Summary Card -->
+      <div class="profile-summary-card">
+        <div class="profile-avatar">
+          <span>{{ getInitials(insurance.insuranceName, insurance) }}</span>
+        </div>
+        <div class="profile-summary-info">
+          <h2>{{ insurance.insuranceName }}</h2>
+          <p class="profile-id">Reg. No: {{ insurance.registrationNumber }}</p>
+          <div class="quick-info">
+            <span class="info-tag">{{ insurance.branch }}</span>
+            <span class="info-tag">{{ insurance.insuranceType }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Form -->
+      <div class="profile-form-card">
+        <form class="profile-form">
+          <!-- Insurance Details -->
+          <div class="form-section">
+            <h3 class="section-title">Insurance Details</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Insurance Name</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="insurance.insuranceName"
+                  (input)="
+                    handleInputChange(
+                      $any($event.target).value,
+                      'insuranceName'
+                    )
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.insuranceName }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Insurance Type</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="insurance.insuranceType"
+                  (input)="
+                    handleInputChange(
+                      $any($event.target).value,
+                      'insuranceType'
+                    )
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.insuranceType }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Cover</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="insurance.cover"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'cover')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.cover }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manager / Contact Person Details -->
+          <div class="form-section">
+            <h3 class="section-title">Manager / Contact Person</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Title</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="insurance.title"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'title')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.title }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">First Name</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="insurance.firstName"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'firstName')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.firstName }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Last Name</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="insurance.lastName"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'lastName')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.lastName }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Info -->
+          <div class="form-section">
+            <h3 class="section-title">Contact Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Email</label>
+                <input
+                  *ngIf="isEditing"
+                  type="email"
+                  [value]="insurance.email"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'email')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.email }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Phone</label>
+                <input
+                  *ngIf="isEditing"
+                  type="tel"
+                  [value]="insurance.phone"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'phone')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.phone }}
+                </div>
+              </div>
+
+              <div class="form-field full-width">
+                <label class="field-label">Address</label>
+                <textarea
+                  *ngIf="isEditing"
+                  [value]="insurance.addressInfo"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'addressInfo')
+                  "
+                  rows="3"
+                  class="field-input field-textarea"
+                ></textarea>
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ insurance.addressInfo }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

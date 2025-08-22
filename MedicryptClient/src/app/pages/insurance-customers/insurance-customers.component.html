@@ -1,0 +1,50 @@
+<section
+  id="insurance-customers"
+  class="medicrypt-page d-flex align-items-center"
+>
+  <div class="container mt-5" style="padding-top: 60px">
+    <h2 class="text-center mb-4">Your Insured Patients</h2>
+
+    <!-- Search -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search by First Name, Last Name, or Gender"
+          (input)="filterCustomers($event)"
+        />
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center">Loading customers...</div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger text-center">{{ error }}</div>
+
+    <!-- Cards -->
+    <div class="patient-cards row" *ngIf="!loading && !error">
+      <div class="col-md-4" *ngFor="let customer of filteredCustomers">
+        <div
+          class="card mb-4 cursor-pointer"
+          (click)="viewCustomer(customer.address)"
+        >
+          <img
+            src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png"
+            alt="Customer"
+            class="card-img-top"
+            style="height: 150px; object-fit: contain"
+          />
+          <div class="card-body text-center">
+            <h5 class="card-title">
+              {{ customer.firstName }} {{ customer.lastName }}
+            </h5>
+            <p class="card-text">Gender: {{ customer.gender }}</p>
+            <p class="card-text">DOB: {{ customer.dob }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

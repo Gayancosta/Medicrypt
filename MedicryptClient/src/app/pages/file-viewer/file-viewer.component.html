@@ -1,0 +1,43 @@
+<section>
+  <div *ngIf="fileUrl && fileType" class="viewer-container">
+    <!-- Image Preview -->
+    <img *ngIf="fileType.startsWith('image/')" [src]="fileUrl" alt="Image" />
+
+    <!-- Text File Preview -->
+    <pre *ngIf="fileType.startsWith('text/') && textContent">
+      {{ textContent }}
+    </pre>
+
+    <!-- PDF Preview -->
+    <div *ngIf="fileType === 'application/pdf'">
+      <iframe
+        [src]="fileUrl"
+        width="100%"
+        height="600px"
+        style="border: none"
+      ></iframe>
+    </div>
+
+    <!-- Fallback for unsupported types -->
+    <div
+      *ngIf="
+        !fileType.startsWith('image/') &&
+        fileType !== 'application/pdf' &&
+        !fileType.startsWith('text/')
+      "
+    >
+      <p>File preview not supported.</p>
+    </div>
+
+    <!-- Universal Open in New Tab Link -->
+    <p>
+      <a [href]="fileUrl" target="_blank" rel="noopener noreferrer">
+        Open file in new tab
+      </a>
+    </p>
+  </div>
+
+  <div *ngIf="!fileUrl">
+    <p>No file to display</p>
+  </div>
+</section>

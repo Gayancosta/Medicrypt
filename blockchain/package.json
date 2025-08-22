@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "crypto-js": "^4.2.0"
+  },
+  "devDependencies": {
+    "truffle": "^5.9.0",
+    "ganache": "^7.9.1"
+  },
+  "scripts": {
+    "ganache": "ganache"
+  }
+}

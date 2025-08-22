@@ -1,0 +1,135 @@
+<section>
+  <div class="container mt-5">
+    <button class="btn-back" (click)="goBack()">
+      ← Back to Main Dashboard
+    </button>
+
+    <div *ngIf="!insurance" class="loading">Loading insurance dashboard...</div>
+
+    <div *ngIf="insurance" class="dashboard-content">
+      <!-- Welcome Header -->
+      <div class="welcome-header">
+        <h1>Welcome back, {{ insurance.insuranceName }}!</h1>
+        <p>Here's a summary of your dashboard.</p>
+      </div>
+
+      <!-- Pending Registration Requests -->
+      <div
+        *ngIf="pendingRegistrations.length > 0"
+        class="notification-card access-requests"
+      >
+        <h2>Pending Registration Requests</h2>
+        <div
+          *ngFor="let req of pendingRegistrations"
+          class="notification-item access-request"
+        >
+          <p>
+            <strong>{{ req.patientName }}</strong> has requested to join this
+            insurance plan.
+          </p>
+          <div class="action-buttons">
+            <button
+              (click)="approveRegistration(req.patient)"
+              class="btn btn-approve"
+            >
+              Approve
+            </button>
+            <button
+              (click)="rejectRegistration(req.patientAddress)"
+              class="btn btn-deny"
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Claims -->
+      <div
+        *ngIf="pendingClaims.length > 0"
+        class="notification-card claims-requests"
+      >
+        <h2>Pending Claims</h2>
+        <div
+          *ngFor="let claim of pendingClaims"
+          class="notification-item claim-request"
+        >
+          <p>
+            <strong>{{ claim.patientName }}</strong> requested claim:
+            <br />
+            <em>{{ claim.details }}</em>
+            <br />
+            <em>Amount: {{ displayWeiAsEther(claim.amount ?? "0") }}</em>
+          </p>
+          <div class="action-buttons">
+            <button
+              (click)="
+                approveClaim(claim.patient, claim.claimId, claim.labRequestId)
+              "
+              class="btn btn-approve"
+            >
+              Approve
+            </button>
+            <button
+              (click)="rejectClaim(claim.patient, claim.claimId)"
+              class="btn btn-deny"
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="summary-icon">📄</div>
+          <div class="summary-content">
+            <h3>Pending Registrations</h3>
+            <p class="summary-count">{{ pendingRegistrations.length }}</p>
+            <p class="summary-note">Awaiting approval</p>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-icon">💰</div>
+          <div class="summary-content">
+            <h3>Pending Claims</h3>
+            <p class="summary-count">{{ pendingClaims.length }}</p>
+            <p class="summary-note">Awaiting processing</p>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-icon">👥</div>
+          <div class="summary-content">
+            <h3>Total Patients</h3>
+            <p class="summary-count">{{ totalPatients }}</p>
+            <p class="summary-note">Currently covered</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Grid -->
+      <div class="action-buttons-grid">
+        <button (click)="onNavigate('REGISTRATIONS')" class="action-button">
+          📋
+          <span>Manage Registrations</span>
+        </button>
+
+        <button (click)="onNavigate('CLAIMS')" class="action-button">
+          💵
+          <span>Manage Claims</span>
+        </button>
+
+        <button (click)="onNavigate('PATIENTS')" class="action-button">
+          👥
+          <span>View Customers</span>
+        </button>
+
+        <button (click)="onNavigate('PROFILE')" class="action-button">
+          🏢
+          <span>My Profile</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

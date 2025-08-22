@@ -1,0 +1,122 @@
+<section class="insurance-claims-page">
+  <div class="container mt-5">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+      <div class="header-content">
+        <h1 class="page-title">Insurance Claims</h1>
+        <p class="subtitle">Manage and track all patient claims.</p>
+      </div>
+    </div>
+
+    <!-- Pending Claims -->
+    <div class="claims-section">
+      <h2>⏳ Pending Claims</h2>
+      <table
+        class="claims-table"
+        *ngIf="pendingClaims.length > 0; else noPending"
+      >
+        <thead>
+          <tr>
+            <th>Patient Name</th>
+            <th>Details</th>
+            <th>Amount</th>
+            <th>Request Date</th>
+            <th>Lab Request ID</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of pendingClaims">
+            <td>{{ claim.patientName || "Unknown" }}</td>
+            <td>{{ claim.details }}</td>
+            <td>{{ displayWeiAsEther(claim.amount) }}</td>
+            <td>{{ claim.claimDate | date : "short" }}</td>
+            <td>{{ claim.labRequestId }}</td>
+            <td>
+              <button
+                class="btn-approve"
+                (click)="
+                  approveClaim(claim.patient, claim.claimId, claim.labRequestId)
+                "
+              >
+                ✅ Approve
+              </button>
+              <button
+                class="btn-reject"
+                (click)="rejectClaim(claim.patient, claim.claimId)"
+              >
+                ❌ Reject
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #noPending>
+        <p>No pending claims 🎉</p>
+      </ng-template>
+    </div>
+
+    <!-- Approved Claims -->
+    <div class="claims-section">
+      <h2>✅ Approved Claims</h2>
+      <table
+        class="claims-table"
+        *ngIf="approvedClaims.length > 0; else noApproved"
+      >
+        <thead>
+          <tr>
+            <th>Patient Name</th>
+            <th>Details</th>
+            <th>Amount</th>
+            <th>Request Date</th>
+            <th>Approved Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of approvedClaims">
+            <td>{{ claim.patientName || "Unknown" }}</td>
+            <td>{{ claim.details }}</td>
+            <td>{{ displayWeiAsEther(claim.amount) }}</td>
+            <td>{{ claim.requestDate | date : "short" }}</td>
+            <td>{{ claim.approvedDate | date : "short" }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #noApproved>
+        <p>No approved claims yet</p>
+      </ng-template>
+    </div>
+
+    <!-- Rejected Claims -->
+    <div class="claims-section">
+      <h2>❌ Rejected Claims</h2>
+      <table
+        class="claims-table"
+        *ngIf="rejectedClaims.length > 0; else noRejected"
+      >
+        <thead>
+          <tr>
+            <th>Patient Name</th>
+            <th>Details</th>
+            <th>Amount</th>
+            <th>Request Date</th>
+            <th>Rejected Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of rejectedClaims">
+            <td>{{ claim.patientName || "Unknown" }}</td>
+            <td>{{ claim.details }}</td>
+            <td>{{ displayWeiAsEther(claim.amount) }}</td>
+            <td>{{ claim.requestDate | date : "short" }}</td>
+            <td>{{ claim.rejectedDate | date : "short" }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #noRejected>
+        <p>No rejected claims</p>
+      </ng-template>
+    </div>
+  </div>
+</section>

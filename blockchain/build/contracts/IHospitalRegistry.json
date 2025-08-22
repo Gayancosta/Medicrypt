@@ -1,0 +1,3452 @@
+{
+  "contractName": "IHospitalRegistry",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_addr",
+          "type": "address"
+        }
+      ],
+      "name": "isHospitalRegistered",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_addr",
+          "type": "address"
+        }
+      ],
+      "name": "getHospitalByAddress",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "regNumber",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "hospitalType",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "addressInfo",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "email",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "phone",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "branch",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "website",
+          "type": "string"
+        },
+        {
+          "internalType": "bool",
+          "name": "isRegistered",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "metadata": "{\"compiler\":{\"version\":\"0.8.20+commit.a1b79de6\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_addr\",\"type\":\"address\"}],\"name\":\"getHospitalByAddress\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"regNumber\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"hospitalType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"addressInfo\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"email\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"phone\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"branch\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"website\",\"type\":\"string\"},{\"internalType\":\"bool\",\"name\":\"isRegistered\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_addr\",\"type\":\"address\"}],\"name\":\"isHospitalRegistered\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"project:/contracts/DoctorHospital.sol\":\"IHospitalRegistry\"},\"evmVersion\":\"shanghai\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"project:/contracts/DoctorHospital.sol\":{\"keccak256\":\"0xc65f0db178237c0acbbea47b0f4ca1fa300c4c397e25b75d70399d60f3851c57\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://ef8396239cc337f1e163b14b6d49a4bc4991bb7815055bcc2ca0fbc35b1ef0bd\",\"dweb:/ipfs/QmYNqJpXwSU4pfGuji14nQMh84ZXcSqWbyHLHdEyRqWSgW\"]}},\"version\":1}",
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "immutableReferences": {},
+  "generatedSources": [],
+  "deployedGeneratedSources": [],
+  "sourceMap": "",
+  "deployedSourceMap": "",
+  "source": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.0;\r\n\r\ninterface IHospitalRegistry {\r\n    function isHospitalRegistered(address _addr) external view returns (bool);\r\n    function getHospitalByAddress(\r\n        address _addr\r\n    )\r\n        external\r\n        view\r\n        returns (\r\n            string memory name,\r\n            string memory regNumber,\r\n            string memory hospitalType,\r\n            string memory addressInfo,\r\n            string memory email,\r\n            string memory phone,\r\n            string memory branch,\r\n            string memory website,\r\n            bool isRegistered\r\n        );\r\n}\r\n\r\ncontract DoctorHospital {\r\n    enum RequestStatus {\r\n        Pending,\r\n        Approved,\r\n        Rejected\r\n    }\r\n\r\n    struct Request {\r\n        address doctor;\r\n        RequestStatus status;\r\n    }\r\n\r\n    IHospitalRegistry public hospitalRegistry;\r\n\r\n    constructor(address _hospitalRegistry) {\r\n        hospitalRegistry = IHospitalRegistry(_hospitalRegistry);\r\n    }\r\n\r\n    mapping(address => address[]) public doctorToHospitals;\r\n    mapping(address => Request[]) public hospitalRequests;\r\n    address[] public hospitals; // Optional: for UI\r\n\r\n    // Doctor requests to work in hospital\r\n    function requestToWork(address hospital) public {\r\n        require(\r\n            hospitalRegistry.isHospitalRegistered(hospital),\r\n            \"Invalid hospital\"\r\n        );\r\n\r\n        // Prevent duplicate request\r\n        Request[] storage requests = hospitalRequests[hospital];\r\n        for (uint i = 0; i < requests.length; i++) {\r\n            require(requests[i].doctor != msg.sender, \"Already requested\");\r\n        }\r\n\r\n        hospitalRequests[hospital].push(\r\n            Request(msg.sender, RequestStatus.Pending)\r\n        );\r\n    }\r\n\r\n    function getRequests() public view returns (Request[] memory) {\r\n        return hospitalRequests[msg.sender];\r\n    }\r\n\r\n    function getRequestsForHospital(\r\n        address hospital\r\n    ) public view returns (Request[] memory) {\r\n        return hospitalRequests[hospital];\r\n    }\r\n\r\n    function respondToRequest(address doctor, bool approve) public {\r\n        Request[] storage requests = hospitalRequests[msg.sender];\r\n        for (uint i = 0; i < requests.length; i++) {\r\n            if (\r\n                requests[i].doctor == doctor &&\r\n                requests[i].status == RequestStatus.Pending\r\n            ) {\r\n                if (approve) {\r\n                    doctorToHospitals[doctor].push(msg.sender);\r\n                    requests[i].status = RequestStatus.Approved;\r\n                } else {\r\n                    requests[i].status = RequestStatus.Rejected;\r\n                }\r\n                break;\r\n            }\r\n        }\r\n    }\r\n\r\n    function getMyHospitals() public view returns (address[] memory) {\r\n        return doctorToHospitals[msg.sender];\r\n    }\r\n\r\n    function getHospitalName(\r\n        address hospital\r\n    ) public view returns (string memory name) {\r\n        (name, , , , , , , , ) = hospitalRegistry.getHospitalByAddress(\r\n            hospital\r\n        );\r\n        return name;\r\n    }\r\n\r\n    function getHospitals() public view returns (address[] memory) {\r\n        return hospitals;\r\n    }\r\n}\r\n",
+  "sourcePath": "C:\\Users\\Akash\\OneDrive\\Documents\\github\\Medicrypt\\blockchain\\contracts\\DoctorHospital.sol",
+  "ast": {
+    "absolutePath": "project:/contracts/DoctorHospital.sol",
+    "exportedSymbols": {
+      "DoctorHospital": [
+        1229
+      ],
+      "IHospitalRegistry": [
+        988
+      ]
+    },
+    "id": 1230,
+    "license": "MIT",
+    "nodeType": "SourceUnit",
+    "nodes": [
+      {
+        "id": 957,
+        "literals": [
+          "solidity",
+          "^",
+          "0.8",
+          ".0"
+        ],
+        "nodeType": "PragmaDirective",
+        "src": "33:23:2"
+      },
+      {
+        "abstract": false,
+        "baseContracts": [],
+        "canonicalName": "IHospitalRegistry",
+        "contractDependencies": [],
+        "contractKind": "interface",
+        "fullyImplemented": false,
+        "id": 988,
+        "linearizedBaseContracts": [
+          988
+        ],
+        "name": "IHospitalRegistry",
+        "nameLocation": "70:17:2",
+        "nodeType": "ContractDefinition",
+        "nodes": [
+          {
+            "functionSelector": "bc84243e",
+            "id": 964,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "isHospitalRegistered",
+            "nameLocation": "104:20:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 960,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 959,
+                  "mutability": "mutable",
+                  "name": "_addr",
+                  "nameLocation": "133:5:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 964,
+                  "src": "125:13:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 958,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "125:7:2",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "124:15:2"
+            },
+            "returnParameters": {
+              "id": 963,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 962,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 964,
+                  "src": "163:4:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_bool",
+                    "typeString": "bool"
+                  },
+                  "typeName": {
+                    "id": 961,
+                    "name": "bool",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "163:4:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_bool",
+                      "typeString": "bool"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "162:6:2"
+            },
+            "scope": 988,
+            "src": "95:74:2",
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "external"
+          },
+          {
+            "functionSelector": "51928b2c",
+            "id": 987,
+            "implemented": false,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getHospitalByAddress",
+            "nameLocation": "184:20:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 967,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 966,
+                  "mutability": "mutable",
+                  "name": "_addr",
+                  "nameLocation": "223:5:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "215:13:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 965,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "215:7:2",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "204:31:2"
+            },
+            "returnParameters": {
+              "id": 986,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 969,
+                  "mutability": "mutable",
+                  "name": "name",
+                  "nameLocation": "314:4:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "300:18:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 968,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "300:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 971,
+                  "mutability": "mutable",
+                  "name": "regNumber",
+                  "nameLocation": "347:9:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "333:23:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 970,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "333:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 973,
+                  "mutability": "mutable",
+                  "name": "hospitalType",
+                  "nameLocation": "385:12:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "371:26:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 972,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "371:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 975,
+                  "mutability": "mutable",
+                  "name": "addressInfo",
+                  "nameLocation": "426:11:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "412:25:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 974,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "412:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 977,
+                  "mutability": "mutable",
+                  "name": "email",
+                  "nameLocation": "466:5:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "452:19:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 976,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "452:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 979,
+                  "mutability": "mutable",
+                  "name": "phone",
+                  "nameLocation": "500:5:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "486:19:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 978,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "486:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 981,
+                  "mutability": "mutable",
+                  "name": "branch",
+                  "nameLocation": "534:6:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "520:20:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 980,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "520:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 983,
+                  "mutability": "mutable",
+                  "name": "website",
+                  "nameLocation": "569:7:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "555:21:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 982,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "555:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 985,
+                  "mutability": "mutable",
+                  "name": "isRegistered",
+                  "nameLocation": "596:12:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 987,
+                  "src": "591:17:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_bool",
+                    "typeString": "bool"
+                  },
+                  "typeName": {
+                    "id": 984,
+                    "name": "bool",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "591:4:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_bool",
+                      "typeString": "bool"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "285:334:2"
+            },
+            "scope": 988,
+            "src": "175:445:2",
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "external"
+          }
+        ],
+        "scope": 1230,
+        "src": "60:563:2",
+        "usedErrors": [],
+        "usedEvents": []
+      },
+      {
+        "abstract": false,
+        "baseContracts": [],
+        "canonicalName": "DoctorHospital",
+        "contractDependencies": [],
+        "contractKind": "contract",
+        "fullyImplemented": true,
+        "id": 1229,
+        "linearizedBaseContracts": [
+          1229
+        ],
+        "name": "DoctorHospital",
+        "nameLocation": "636:14:2",
+        "nodeType": "ContractDefinition",
+        "nodes": [
+          {
+            "canonicalName": "DoctorHospital.RequestStatus",
+            "id": 992,
+            "members": [
+              {
+                "id": 989,
+                "name": "Pending",
+                "nameLocation": "688:7:2",
+                "nodeType": "EnumValue",
+                "src": "688:7:2"
+              },
+              {
+                "id": 990,
+                "name": "Approved",
+                "nameLocation": "706:8:2",
+                "nodeType": "EnumValue",
+                "src": "706:8:2"
+              },
+              {
+                "id": 991,
+                "name": "Rejected",
+                "nameLocation": "725:8:2",
+                "nodeType": "EnumValue",
+                "src": "725:8:2"
+              }
+            ],
+            "name": "RequestStatus",
+            "nameLocation": "663:13:2",
+            "nodeType": "EnumDefinition",
+            "src": "658:82:2"
+          },
+          {
+            "canonicalName": "DoctorHospital.Request",
+            "id": 998,
+            "members": [
+              {
+                "constant": false,
+                "id": 994,
+                "mutability": "mutable",
+                "name": "doctor",
+                "nameLocation": "782:6:2",
+                "nodeType": "VariableDeclaration",
+                "scope": 998,
+                "src": "774:14:2",
+                "stateVariable": false,
+                "storageLocation": "default",
+                "typeDescriptions": {
+                  "typeIdentifier": "t_address",
+                  "typeString": "address"
+                },
+                "typeName": {
+                  "id": 993,
+                  "name": "address",
+                  "nodeType": "ElementaryTypeName",
+                  "src": "774:7:2",
+                  "stateMutability": "nonpayable",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  }
+                },
+                "visibility": "internal"
+              },
+              {
+                "constant": false,
+                "id": 997,
+                "mutability": "mutable",
+                "name": "status",
+                "nameLocation": "813:6:2",
+                "nodeType": "VariableDeclaration",
+                "scope": 998,
+                "src": "799:20:2",
+                "stateVariable": false,
+                "storageLocation": "default",
+                "typeDescriptions": {
+                  "typeIdentifier": "t_enum$_RequestStatus_$992",
+                  "typeString": "enum DoctorHospital.RequestStatus"
+                },
+                "typeName": {
+                  "id": 996,
+                  "nodeType": "UserDefinedTypeName",
+                  "pathNode": {
+                    "id": 995,
+                    "name": "RequestStatus",
+                    "nameLocations": [
+                      "799:13:2"
+                    ],
+                    "nodeType": "IdentifierPath",
+                    "referencedDeclaration": 992,
+                    "src": "799:13:2"
+                  },
+                  "referencedDeclaration": 992,
+                  "src": "799:13:2",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_enum$_RequestStatus_$992",
+                    "typeString": "enum DoctorHospital.RequestStatus"
+                  }
+                },
+                "visibility": "internal"
+              }
+            ],
+            "name": "Request",
+            "nameLocation": "755:7:2",
+            "nodeType": "StructDefinition",
+            "scope": 1229,
+            "src": "748:79:2",
+            "visibility": "public"
+          },
+          {
+            "constant": false,
+            "functionSelector": "69b80fc9",
+            "id": 1001,
+            "mutability": "mutable",
+            "name": "hospitalRegistry",
+            "nameLocation": "860:16:2",
+            "nodeType": "VariableDeclaration",
+            "scope": 1229,
+            "src": "835:41:2",
+            "stateVariable": true,
+            "storageLocation": "default",
+            "typeDescriptions": {
+              "typeIdentifier": "t_contract$_IHospitalRegistry_$988",
+              "typeString": "contract IHospitalRegistry"
+            },
+            "typeName": {
+              "id": 1000,
+              "nodeType": "UserDefinedTypeName",
+              "pathNode": {
+                "id": 999,
+                "name": "IHospitalRegistry",
+                "nameLocations": [
+                  "835:17:2"
+                ],
+                "nodeType": "IdentifierPath",
+                "referencedDeclaration": 988,
+                "src": "835:17:2"
+              },
+              "referencedDeclaration": 988,
+              "src": "835:17:2",
+              "typeDescriptions": {
+                "typeIdentifier": "t_contract$_IHospitalRegistry_$988",
+                "typeString": "contract IHospitalRegistry"
+              }
+            },
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1012,
+              "nodeType": "Block",
+              "src": "924:74:2",
+              "statements": [
+                {
+                  "expression": {
+                    "id": 1010,
+                    "isConstant": false,
+                    "isLValue": false,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "leftHandSide": {
+                      "id": 1006,
+                      "name": "hospitalRegistry",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1001,
+                      "src": "935:16:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_contract$_IHospitalRegistry_$988",
+                        "typeString": "contract IHospitalRegistry"
+                      }
+                    },
+                    "nodeType": "Assignment",
+                    "operator": "=",
+                    "rightHandSide": {
+                      "arguments": [
+                        {
+                          "id": 1008,
+                          "name": "_hospitalRegistry",
+                          "nodeType": "Identifier",
+                          "overloadedDeclarations": [],
+                          "referencedDeclaration": 1003,
+                          "src": "972:17:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_address",
+                            "typeString": "address"
+                          }
+                        }
+                      ],
+                      "expression": {
+                        "argumentTypes": [
+                          {
+                            "typeIdentifier": "t_address",
+                            "typeString": "address"
+                          }
+                        ],
+                        "id": 1007,
+                        "name": "IHospitalRegistry",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 988,
+                        "src": "954:17:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_type$_t_contract$_IHospitalRegistry_$988_$",
+                          "typeString": "type(contract IHospitalRegistry)"
+                        }
+                      },
+                      "id": 1009,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "kind": "typeConversion",
+                      "lValueRequested": false,
+                      "nameLocations": [],
+                      "names": [],
+                      "nodeType": "FunctionCall",
+                      "src": "954:36:2",
+                      "tryCall": false,
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_contract$_IHospitalRegistry_$988",
+                        "typeString": "contract IHospitalRegistry"
+                      }
+                    },
+                    "src": "935:55:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_contract$_IHospitalRegistry_$988",
+                      "typeString": "contract IHospitalRegistry"
+                    }
+                  },
+                  "id": 1011,
+                  "nodeType": "ExpressionStatement",
+                  "src": "935:55:2"
+                }
+              ]
+            },
+            "id": 1013,
+            "implemented": true,
+            "kind": "constructor",
+            "modifiers": [],
+            "name": "",
+            "nameLocation": "-1:-1:-1",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1004,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1003,
+                  "mutability": "mutable",
+                  "name": "_hospitalRegistry",
+                  "nameLocation": "905:17:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1013,
+                  "src": "897:25:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 1002,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "897:7:2",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "896:27:2"
+            },
+            "returnParameters": {
+              "id": 1005,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "924:0:2"
+            },
+            "scope": 1229,
+            "src": "885:113:2",
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "public"
+          },
+          {
+            "constant": false,
+            "functionSelector": "86431b28",
+            "id": 1018,
+            "mutability": "mutable",
+            "name": "doctorToHospitals",
+            "nameLocation": "1043:17:2",
+            "nodeType": "VariableDeclaration",
+            "scope": 1229,
+            "src": "1006:54:2",
+            "stateVariable": true,
+            "storageLocation": "default",
+            "typeDescriptions": {
+              "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_address_$dyn_storage_$",
+              "typeString": "mapping(address => address[])"
+            },
+            "typeName": {
+              "id": 1017,
+              "keyName": "",
+              "keyNameLocation": "-1:-1:-1",
+              "keyType": {
+                "id": 1014,
+                "name": "address",
+                "nodeType": "ElementaryTypeName",
+                "src": "1014:7:2",
+                "typeDescriptions": {
+                  "typeIdentifier": "t_address",
+                  "typeString": "address"
+                }
+              },
+              "nodeType": "Mapping",
+              "src": "1006:29:2",
+              "typeDescriptions": {
+                "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_address_$dyn_storage_$",
+                "typeString": "mapping(address => address[])"
+              },
+              "valueName": "",
+              "valueNameLocation": "-1:-1:-1",
+              "valueType": {
+                "baseType": {
+                  "id": 1015,
+                  "name": "address",
+                  "nodeType": "ElementaryTypeName",
+                  "src": "1025:7:2",
+                  "stateMutability": "nonpayable",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  }
+                },
+                "id": 1016,
+                "nodeType": "ArrayTypeName",
+                "src": "1025:9:2",
+                "typeDescriptions": {
+                  "typeIdentifier": "t_array$_t_address_$dyn_storage_ptr",
+                  "typeString": "address[]"
+                }
+              }
+            },
+            "visibility": "public"
+          },
+          {
+            "constant": false,
+            "functionSelector": "d50f7e7b",
+            "id": 1024,
+            "mutability": "mutable",
+            "name": "hospitalRequests",
+            "nameLocation": "1104:16:2",
+            "nodeType": "VariableDeclaration",
+            "scope": 1229,
+            "src": "1067:53:2",
+            "stateVariable": true,
+            "storageLocation": "default",
+            "typeDescriptions": {
+              "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_$",
+              "typeString": "mapping(address => struct DoctorHospital.Request[])"
+            },
+            "typeName": {
+              "id": 1023,
+              "keyName": "",
+              "keyNameLocation": "-1:-1:-1",
+              "keyType": {
+                "id": 1019,
+                "name": "address",
+                "nodeType": "ElementaryTypeName",
+                "src": "1075:7:2",
+                "typeDescriptions": {
+                  "typeIdentifier": "t_address",
+                  "typeString": "address"
+                }
+              },
+              "nodeType": "Mapping",
+              "src": "1067:29:2",
+              "typeDescriptions": {
+                "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_$",
+                "typeString": "mapping(address => struct DoctorHospital.Request[])"
+              },
+              "valueName": "",
+              "valueNameLocation": "-1:-1:-1",
+              "valueType": {
+                "baseType": {
+                  "id": 1021,
+                  "nodeType": "UserDefinedTypeName",
+                  "pathNode": {
+                    "id": 1020,
+                    "name": "Request",
+                    "nameLocations": [
+                      "1086:7:2"
+                    ],
+                    "nodeType": "IdentifierPath",
+                    "referencedDeclaration": 998,
+                    "src": "1086:7:2"
+                  },
+                  "referencedDeclaration": 998,
+                  "src": "1086:7:2",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_struct$_Request_$998_storage_ptr",
+                    "typeString": "struct DoctorHospital.Request"
+                  }
+                },
+                "id": 1022,
+                "nodeType": "ArrayTypeName",
+                "src": "1086:9:2",
+                "typeDescriptions": {
+                  "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                  "typeString": "struct DoctorHospital.Request[]"
+                }
+              }
+            },
+            "visibility": "public"
+          },
+          {
+            "constant": false,
+            "functionSelector": "81dc6fd2",
+            "id": 1027,
+            "mutability": "mutable",
+            "name": "hospitals",
+            "nameLocation": "1144:9:2",
+            "nodeType": "VariableDeclaration",
+            "scope": 1229,
+            "src": "1127:26:2",
+            "stateVariable": true,
+            "storageLocation": "default",
+            "typeDescriptions": {
+              "typeIdentifier": "t_array$_t_address_$dyn_storage",
+              "typeString": "address[]"
+            },
+            "typeName": {
+              "baseType": {
+                "id": 1025,
+                "name": "address",
+                "nodeType": "ElementaryTypeName",
+                "src": "1127:7:2",
+                "stateMutability": "nonpayable",
+                "typeDescriptions": {
+                  "typeIdentifier": "t_address",
+                  "typeString": "address"
+                }
+              },
+              "id": 1026,
+              "nodeType": "ArrayTypeName",
+              "src": "1127:9:2",
+              "typeDescriptions": {
+                "typeIdentifier": "t_array$_t_address_$dyn_storage_ptr",
+                "typeString": "address[]"
+              }
+            },
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1085,
+              "nodeType": "Block",
+              "src": "1274:492:2",
+              "statements": [
+                {
+                  "expression": {
+                    "arguments": [
+                      {
+                        "arguments": [
+                          {
+                            "id": 1035,
+                            "name": "hospital",
+                            "nodeType": "Identifier",
+                            "overloadedDeclarations": [],
+                            "referencedDeclaration": 1029,
+                            "src": "1345:8:2",
+                            "typeDescriptions": {
+                              "typeIdentifier": "t_address",
+                              "typeString": "address"
+                            }
+                          }
+                        ],
+                        "expression": {
+                          "argumentTypes": [
+                            {
+                              "typeIdentifier": "t_address",
+                              "typeString": "address"
+                            }
+                          ],
+                          "expression": {
+                            "id": 1033,
+                            "name": "hospitalRegistry",
+                            "nodeType": "Identifier",
+                            "overloadedDeclarations": [],
+                            "referencedDeclaration": 1001,
+                            "src": "1307:16:2",
+                            "typeDescriptions": {
+                              "typeIdentifier": "t_contract$_IHospitalRegistry_$988",
+                              "typeString": "contract IHospitalRegistry"
+                            }
+                          },
+                          "id": 1034,
+                          "isConstant": false,
+                          "isLValue": false,
+                          "isPure": false,
+                          "lValueRequested": false,
+                          "memberLocation": "1324:20:2",
+                          "memberName": "isHospitalRegistered",
+                          "nodeType": "MemberAccess",
+                          "referencedDeclaration": 964,
+                          "src": "1307:37:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_function_external_view$_t_address_$returns$_t_bool_$",
+                            "typeString": "function (address) view external returns (bool)"
+                          }
+                        },
+                        "id": 1036,
+                        "isConstant": false,
+                        "isLValue": false,
+                        "isPure": false,
+                        "kind": "functionCall",
+                        "lValueRequested": false,
+                        "nameLocations": [],
+                        "names": [],
+                        "nodeType": "FunctionCall",
+                        "src": "1307:47:2",
+                        "tryCall": false,
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_bool",
+                          "typeString": "bool"
+                        }
+                      },
+                      {
+                        "hexValue": "496e76616c696420686f73706974616c",
+                        "id": 1037,
+                        "isConstant": false,
+                        "isLValue": false,
+                        "isPure": true,
+                        "kind": "string",
+                        "lValueRequested": false,
+                        "nodeType": "Literal",
+                        "src": "1369:18:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_stringliteral_aa4b197ba0aea6924972e729833bdd9e52e44789db2a871fff96f2b80c708e70",
+                          "typeString": "literal_string \"Invalid hospital\""
+                        },
+                        "value": "Invalid hospital"
+                      }
+                    ],
+                    "expression": {
+                      "argumentTypes": [
+                        {
+                          "typeIdentifier": "t_bool",
+                          "typeString": "bool"
+                        },
+                        {
+                          "typeIdentifier": "t_stringliteral_aa4b197ba0aea6924972e729833bdd9e52e44789db2a871fff96f2b80c708e70",
+                          "typeString": "literal_string \"Invalid hospital\""
+                        }
+                      ],
+                      "id": 1032,
+                      "name": "require",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [
+                        4294967278,
+                        4294967278
+                      ],
+                      "referencedDeclaration": 4294967278,
+                      "src": "1285:7:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_function_require_pure$_t_bool_$_t_string_memory_ptr_$returns$__$",
+                        "typeString": "function (bool,string memory) pure"
+                      }
+                    },
+                    "id": 1038,
+                    "isConstant": false,
+                    "isLValue": false,
+                    "isPure": false,
+                    "kind": "functionCall",
+                    "lValueRequested": false,
+                    "nameLocations": [],
+                    "names": [],
+                    "nodeType": "FunctionCall",
+                    "src": "1285:113:2",
+                    "tryCall": false,
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_tuple$__$",
+                      "typeString": "tuple()"
+                    }
+                  },
+                  "id": 1039,
+                  "nodeType": "ExpressionStatement",
+                  "src": "1285:113:2"
+                },
+                {
+                  "assignments": [
+                    1044
+                  ],
+                  "declarations": [
+                    {
+                      "constant": false,
+                      "id": 1044,
+                      "mutability": "mutable",
+                      "name": "requests",
+                      "nameLocation": "1467:8:2",
+                      "nodeType": "VariableDeclaration",
+                      "scope": 1085,
+                      "src": "1449:26:2",
+                      "stateVariable": false,
+                      "storageLocation": "storage",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                        "typeString": "struct DoctorHospital.Request[]"
+                      },
+                      "typeName": {
+                        "baseType": {
+                          "id": 1042,
+                          "nodeType": "UserDefinedTypeName",
+                          "pathNode": {
+                            "id": 1041,
+                            "name": "Request",
+                            "nameLocations": [
+                              "1449:7:2"
+                            ],
+                            "nodeType": "IdentifierPath",
+                            "referencedDeclaration": 998,
+                            "src": "1449:7:2"
+                          },
+                          "referencedDeclaration": 998,
+                          "src": "1449:7:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_struct$_Request_$998_storage_ptr",
+                            "typeString": "struct DoctorHospital.Request"
+                          }
+                        },
+                        "id": 1043,
+                        "nodeType": "ArrayTypeName",
+                        "src": "1449:9:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                          "typeString": "struct DoctorHospital.Request[]"
+                        }
+                      },
+                      "visibility": "internal"
+                    }
+                  ],
+                  "id": 1048,
+                  "initialValue": {
+                    "baseExpression": {
+                      "id": 1045,
+                      "name": "hospitalRequests",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1024,
+                      "src": "1478:16:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_$",
+                        "typeString": "mapping(address => struct DoctorHospital.Request storage ref[] storage ref)"
+                      }
+                    },
+                    "id": 1047,
+                    "indexExpression": {
+                      "id": 1046,
+                      "name": "hospital",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1029,
+                      "src": "1495:8:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_address",
+                        "typeString": "address"
+                      }
+                    },
+                    "isConstant": false,
+                    "isLValue": true,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "nodeType": "IndexAccess",
+                    "src": "1478:26:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage",
+                      "typeString": "struct DoctorHospital.Request storage ref[] storage ref"
+                    }
+                  },
+                  "nodeType": "VariableDeclarationStatement",
+                  "src": "1449:55:2"
+                },
+                {
+                  "body": {
+                    "id": 1071,
+                    "nodeType": "Block",
+                    "src": "1558:89:2",
+                    "statements": [
+                      {
+                        "expression": {
+                          "arguments": [
+                            {
+                              "commonType": {
+                                "typeIdentifier": "t_address",
+                                "typeString": "address"
+                              },
+                              "id": 1067,
+                              "isConstant": false,
+                              "isLValue": false,
+                              "isPure": false,
+                              "lValueRequested": false,
+                              "leftExpression": {
+                                "expression": {
+                                  "baseExpression": {
+                                    "id": 1061,
+                                    "name": "requests",
+                                    "nodeType": "Identifier",
+                                    "overloadedDeclarations": [],
+                                    "referencedDeclaration": 1044,
+                                    "src": "1581:8:2",
+                                    "typeDescriptions": {
+                                      "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                                      "typeString": "struct DoctorHospital.Request storage ref[] storage pointer"
+                                    }
+                                  },
+                                  "id": 1063,
+                                  "indexExpression": {
+                                    "id": 1062,
+                                    "name": "i",
+                                    "nodeType": "Identifier",
+                                    "overloadedDeclarations": [],
+                                    "referencedDeclaration": 1050,
+                                    "src": "1590:1:2",
+                                    "typeDescriptions": {
+                                      "typeIdentifier": "t_uint256",
+                                      "typeString": "uint256"
+                                    }
+                                  },
+                                  "isConstant": false,
+                                  "isLValue": true,
+                                  "isPure": false,
+                                  "lValueRequested": false,
+                                  "nodeType": "IndexAccess",
+                                  "src": "1581:11:2",
+                                  "typeDescriptions": {
+                                    "typeIdentifier": "t_struct$_Request_$998_storage",
+                                    "typeString": "struct DoctorHospital.Request storage ref"
+                                  }
+                                },
+                                "id": 1064,
+                                "isConstant": false,
+                                "isLValue": true,
+                                "isPure": false,
+                                "lValueRequested": false,
+                                "memberLocation": "1593:6:2",
+                                "memberName": "doctor",
+                                "nodeType": "MemberAccess",
+                                "referencedDeclaration": 994,
+                                "src": "1581:18:2",
+                                "typeDescriptions": {
+                                  "typeIdentifier": "t_address",
+                                  "typeString": "address"
+                                }
+                              },
+                              "nodeType": "BinaryOperation",
+                              "operator": "!=",
+                              "rightExpression": {
+                                "expression": {
+                                  "id": 1065,
+                                  "name": "msg",
+                                  "nodeType": "Identifier",
+                                  "overloadedDeclarations": [],
+                                  "referencedDeclaration": 4294967281,
+                                  "src": "1603:3:2",
+                                  "typeDescriptions": {
+                                    "typeIdentifier": "t_magic_message",
+                                    "typeString": "msg"
+                                  }
+                                },
+                                "id": 1066,
+                                "isConstant": false,
+                                "isLValue": false,
+                                "isPure": false,
+                                "lValueRequested": false,
+                                "memberLocation": "1607:6:2",
+                                "memberName": "sender",
+                                "nodeType": "MemberAccess",
+                                "src": "1603:10:2",
+                                "typeDescriptions": {
+                                  "typeIdentifier": "t_address",
+                                  "typeString": "address"
+                                }
+                              },
+                              "src": "1581:32:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_bool",
+                                "typeString": "bool"
+                              }
+                            },
+                            {
+                              "hexValue": "416c726561647920726571756573746564",
+                              "id": 1068,
+                              "isConstant": false,
+                              "isLValue": false,
+                              "isPure": true,
+                              "kind": "string",
+                              "lValueRequested": false,
+                              "nodeType": "Literal",
+                              "src": "1615:19:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_stringliteral_6156364973c56e8e37b3e07320463c8cfb915e5eb686882d764d417253a622b8",
+                                "typeString": "literal_string \"Already requested\""
+                              },
+                              "value": "Already requested"
+                            }
+                          ],
+                          "expression": {
+                            "argumentTypes": [
+                              {
+                                "typeIdentifier": "t_bool",
+                                "typeString": "bool"
+                              },
+                              {
+                                "typeIdentifier": "t_stringliteral_6156364973c56e8e37b3e07320463c8cfb915e5eb686882d764d417253a622b8",
+                                "typeString": "literal_string \"Already requested\""
+                              }
+                            ],
+                            "id": 1060,
+                            "name": "require",
+                            "nodeType": "Identifier",
+                            "overloadedDeclarations": [
+                              4294967278,
+                              4294967278
+                            ],
+                            "referencedDeclaration": 4294967278,
+                            "src": "1573:7:2",
+                            "typeDescriptions": {
+                              "typeIdentifier": "t_function_require_pure$_t_bool_$_t_string_memory_ptr_$returns$__$",
+                              "typeString": "function (bool,string memory) pure"
+                            }
+                          },
+                          "id": 1069,
+                          "isConstant": false,
+                          "isLValue": false,
+                          "isPure": false,
+                          "kind": "functionCall",
+                          "lValueRequested": false,
+                          "nameLocations": [],
+                          "names": [],
+                          "nodeType": "FunctionCall",
+                          "src": "1573:62:2",
+                          "tryCall": false,
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_tuple$__$",
+                            "typeString": "tuple()"
+                          }
+                        },
+                        "id": 1070,
+                        "nodeType": "ExpressionStatement",
+                        "src": "1573:62:2"
+                      }
+                    ]
+                  },
+                  "condition": {
+                    "commonType": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    },
+                    "id": 1056,
+                    "isConstant": false,
+                    "isLValue": false,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "leftExpression": {
+                      "id": 1053,
+                      "name": "i",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1050,
+                      "src": "1532:1:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_uint256",
+                        "typeString": "uint256"
+                      }
+                    },
+                    "nodeType": "BinaryOperation",
+                    "operator": "<",
+                    "rightExpression": {
+                      "expression": {
+                        "id": 1054,
+                        "name": "requests",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 1044,
+                        "src": "1536:8:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                          "typeString": "struct DoctorHospital.Request storage ref[] storage pointer"
+                        }
+                      },
+                      "id": 1055,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "memberLocation": "1545:6:2",
+                      "memberName": "length",
+                      "nodeType": "MemberAccess",
+                      "src": "1536:15:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_uint256",
+                        "typeString": "uint256"
+                      }
+                    },
+                    "src": "1532:19:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_bool",
+                      "typeString": "bool"
+                    }
+                  },
+                  "id": 1072,
+                  "initializationExpression": {
+                    "assignments": [
+                      1050
+                    ],
+                    "declarations": [
+                      {
+                        "constant": false,
+                        "id": 1050,
+                        "mutability": "mutable",
+                        "name": "i",
+                        "nameLocation": "1525:1:2",
+                        "nodeType": "VariableDeclaration",
+                        "scope": 1072,
+                        "src": "1520:6:2",
+                        "stateVariable": false,
+                        "storageLocation": "default",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_uint256",
+                          "typeString": "uint256"
+                        },
+                        "typeName": {
+                          "id": 1049,
+                          "name": "uint",
+                          "nodeType": "ElementaryTypeName",
+                          "src": "1520:4:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_uint256",
+                            "typeString": "uint256"
+                          }
+                        },
+                        "visibility": "internal"
+                      }
+                    ],
+                    "id": 1052,
+                    "initialValue": {
+                      "hexValue": "30",
+                      "id": 1051,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": true,
+                      "kind": "number",
+                      "lValueRequested": false,
+                      "nodeType": "Literal",
+                      "src": "1529:1:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_rational_0_by_1",
+                        "typeString": "int_const 0"
+                      },
+                      "value": "0"
+                    },
+                    "nodeType": "VariableDeclarationStatement",
+                    "src": "1520:10:2"
+                  },
+                  "loopExpression": {
+                    "expression": {
+                      "id": 1058,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "nodeType": "UnaryOperation",
+                      "operator": "++",
+                      "prefix": false,
+                      "src": "1553:3:2",
+                      "subExpression": {
+                        "id": 1057,
+                        "name": "i",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 1050,
+                        "src": "1553:1:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_uint256",
+                          "typeString": "uint256"
+                        }
+                      },
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_uint256",
+                        "typeString": "uint256"
+                      }
+                    },
+                    "id": 1059,
+                    "nodeType": "ExpressionStatement",
+                    "src": "1553:3:2"
+                  },
+                  "nodeType": "ForStatement",
+                  "src": "1515:132:2"
+                },
+                {
+                  "expression": {
+                    "arguments": [
+                      {
+                        "arguments": [
+                          {
+                            "expression": {
+                              "id": 1078,
+                              "name": "msg",
+                              "nodeType": "Identifier",
+                              "overloadedDeclarations": [],
+                              "referencedDeclaration": 4294967281,
+                              "src": "1713:3:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_magic_message",
+                                "typeString": "msg"
+                              }
+                            },
+                            "id": 1079,
+                            "isConstant": false,
+                            "isLValue": false,
+                            "isPure": false,
+                            "lValueRequested": false,
+                            "memberLocation": "1717:6:2",
+                            "memberName": "sender",
+                            "nodeType": "MemberAccess",
+                            "src": "1713:10:2",
+                            "typeDescriptions": {
+                              "typeIdentifier": "t_address",
+                              "typeString": "address"
+                            }
+                          },
+                          {
+                            "expression": {
+                              "id": 1080,
+                              "name": "RequestStatus",
+                              "nodeType": "Identifier",
+                              "overloadedDeclarations": [],
+                              "referencedDeclaration": 992,
+                              "src": "1725:13:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_type$_t_enum$_RequestStatus_$992_$",
+                                "typeString": "type(enum DoctorHospital.RequestStatus)"
+                              }
+                            },
+                            "id": 1081,
+                            "isConstant": false,
+                            "isLValue": false,
+                            "isPure": true,
+                            "lValueRequested": false,
+                            "memberLocation": "1739:7:2",
+                            "memberName": "Pending",
+                            "nodeType": "MemberAccess",
+                            "referencedDeclaration": 989,
+                            "src": "1725:21:2",
+                            "typeDescriptions": {
+                              "typeIdentifier": "t_enum$_RequestStatus_$992",
+                              "typeString": "enum DoctorHospital.RequestStatus"
+                            }
+                          }
+                        ],
+                        "expression": {
+                          "argumentTypes": [
+                            {
+                              "typeIdentifier": "t_address",
+                              "typeString": "address"
+                            },
+                            {
+                              "typeIdentifier": "t_enum$_RequestStatus_$992",
+                              "typeString": "enum DoctorHospital.RequestStatus"
+                            }
+                          ],
+                          "id": 1077,
+                          "name": "Request",
+                          "nodeType": "Identifier",
+                          "overloadedDeclarations": [],
+                          "referencedDeclaration": 998,
+                          "src": "1705:7:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_type$_t_struct$_Request_$998_storage_ptr_$",
+                            "typeString": "type(struct DoctorHospital.Request storage pointer)"
+                          }
+                        },
+                        "id": 1082,
+                        "isConstant": false,
+                        "isLValue": false,
+                        "isPure": false,
+                        "kind": "structConstructorCall",
+                        "lValueRequested": false,
+                        "nameLocations": [],
+                        "names": [],
+                        "nodeType": "FunctionCall",
+                        "src": "1705:42:2",
+                        "tryCall": false,
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_struct$_Request_$998_memory_ptr",
+                          "typeString": "struct DoctorHospital.Request memory"
+                        }
+                      }
+                    ],
+                    "expression": {
+                      "argumentTypes": [
+                        {
+                          "typeIdentifier": "t_struct$_Request_$998_memory_ptr",
+                          "typeString": "struct DoctorHospital.Request memory"
+                        }
+                      ],
+                      "expression": {
+                        "baseExpression": {
+                          "id": 1073,
+                          "name": "hospitalRequests",
+                          "nodeType": "Identifier",
+                          "overloadedDeclarations": [],
+                          "referencedDeclaration": 1024,
+                          "src": "1659:16:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_$",
+                            "typeString": "mapping(address => struct DoctorHospital.Request storage ref[] storage ref)"
+                          }
+                        },
+                        "id": 1075,
+                        "indexExpression": {
+                          "id": 1074,
+                          "name": "hospital",
+                          "nodeType": "Identifier",
+                          "overloadedDeclarations": [],
+                          "referencedDeclaration": 1029,
+                          "src": "1676:8:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_address",
+                            "typeString": "address"
+                          }
+                        },
+                        "isConstant": false,
+                        "isLValue": true,
+                        "isPure": false,
+                        "lValueRequested": false,
+                        "nodeType": "IndexAccess",
+                        "src": "1659:26:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage",
+                          "typeString": "struct DoctorHospital.Request storage ref[] storage ref"
+                        }
+                      },
+                      "id": 1076,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "memberLocation": "1686:4:2",
+                      "memberName": "push",
+                      "nodeType": "MemberAccess",
+                      "src": "1659:31:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_function_arraypush_nonpayable$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr_$_t_struct$_Request_$998_storage_$returns$__$attached_to$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr_$",
+                        "typeString": "function (struct DoctorHospital.Request storage ref[] storage pointer,struct DoctorHospital.Request storage ref)"
+                      }
+                    },
+                    "id": 1083,
+                    "isConstant": false,
+                    "isLValue": false,
+                    "isPure": false,
+                    "kind": "functionCall",
+                    "lValueRequested": false,
+                    "nameLocations": [],
+                    "names": [],
+                    "nodeType": "FunctionCall",
+                    "src": "1659:99:2",
+                    "tryCall": false,
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_tuple$__$",
+                      "typeString": "tuple()"
+                    }
+                  },
+                  "id": 1084,
+                  "nodeType": "ExpressionStatement",
+                  "src": "1659:99:2"
+                }
+              ]
+            },
+            "functionSelector": "437c0bd6",
+            "id": 1086,
+            "implemented": true,
+            "kind": "function",
+            "modifiers": [],
+            "name": "requestToWork",
+            "nameLocation": "1235:13:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1030,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1029,
+                  "mutability": "mutable",
+                  "name": "hospital",
+                  "nameLocation": "1257:8:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1086,
+                  "src": "1249:16:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 1028,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1249:7:2",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1248:18:2"
+            },
+            "returnParameters": {
+              "id": 1031,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1274:0:2"
+            },
+            "scope": 1229,
+            "src": "1226:540:2",
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1098,
+              "nodeType": "Block",
+              "src": "1836:54:2",
+              "statements": [
+                {
+                  "expression": {
+                    "baseExpression": {
+                      "id": 1093,
+                      "name": "hospitalRequests",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1024,
+                      "src": "1854:16:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_$",
+                        "typeString": "mapping(address => struct DoctorHospital.Request storage ref[] storage ref)"
+                      }
+                    },
+                    "id": 1096,
+                    "indexExpression": {
+                      "expression": {
+                        "id": 1094,
+                        "name": "msg",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 4294967281,
+                        "src": "1871:3:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_magic_message",
+                          "typeString": "msg"
+                        }
+                      },
+                      "id": 1095,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "memberLocation": "1875:6:2",
+                      "memberName": "sender",
+                      "nodeType": "MemberAccess",
+                      "src": "1871:10:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_address",
+                        "typeString": "address"
+                      }
+                    },
+                    "isConstant": false,
+                    "isLValue": true,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "nodeType": "IndexAccess",
+                    "src": "1854:28:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage",
+                      "typeString": "struct DoctorHospital.Request storage ref[] storage ref"
+                    }
+                  },
+                  "functionReturnParameters": 1092,
+                  "id": 1097,
+                  "nodeType": "Return",
+                  "src": "1847:35:2"
+                }
+              ]
+            },
+            "functionSelector": "8813ce12",
+            "id": 1099,
+            "implemented": true,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getRequests",
+            "nameLocation": "1783:11:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1087,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "1794:2:2"
+            },
+            "returnParameters": {
+              "id": 1092,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1091,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1099,
+                  "src": "1818:16:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_array$_t_struct$_Request_$998_memory_ptr_$dyn_memory_ptr",
+                    "typeString": "struct DoctorHospital.Request[]"
+                  },
+                  "typeName": {
+                    "baseType": {
+                      "id": 1089,
+                      "nodeType": "UserDefinedTypeName",
+                      "pathNode": {
+                        "id": 1088,
+                        "name": "Request",
+                        "nameLocations": [
+                          "1818:7:2"
+                        ],
+                        "nodeType": "IdentifierPath",
+                        "referencedDeclaration": 998,
+                        "src": "1818:7:2"
+                      },
+                      "referencedDeclaration": 998,
+                      "src": "1818:7:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_struct$_Request_$998_storage_ptr",
+                        "typeString": "struct DoctorHospital.Request"
+                      }
+                    },
+                    "id": 1090,
+                    "nodeType": "ArrayTypeName",
+                    "src": "1818:9:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                      "typeString": "struct DoctorHospital.Request[]"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1817:18:2"
+            },
+            "scope": 1229,
+            "src": "1774:116:2",
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1112,
+              "nodeType": "Block",
+              "src": "2003:52:2",
+              "statements": [
+                {
+                  "expression": {
+                    "baseExpression": {
+                      "id": 1108,
+                      "name": "hospitalRequests",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1024,
+                      "src": "2021:16:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_$",
+                        "typeString": "mapping(address => struct DoctorHospital.Request storage ref[] storage ref)"
+                      }
+                    },
+                    "id": 1110,
+                    "indexExpression": {
+                      "id": 1109,
+                      "name": "hospital",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1101,
+                      "src": "2038:8:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_address",
+                        "typeString": "address"
+                      }
+                    },
+                    "isConstant": false,
+                    "isLValue": true,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "nodeType": "IndexAccess",
+                    "src": "2021:26:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage",
+                      "typeString": "struct DoctorHospital.Request storage ref[] storage ref"
+                    }
+                  },
+                  "functionReturnParameters": 1107,
+                  "id": 1111,
+                  "nodeType": "Return",
+                  "src": "2014:33:2"
+                }
+              ]
+            },
+            "functionSelector": "a1057e75",
+            "id": 1113,
+            "implemented": true,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getRequestsForHospital",
+            "nameLocation": "1907:22:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1102,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1101,
+                  "mutability": "mutable",
+                  "name": "hospital",
+                  "nameLocation": "1948:8:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1113,
+                  "src": "1940:16:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 1100,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "1940:7:2",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1929:34:2"
+            },
+            "returnParameters": {
+              "id": 1107,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1106,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1113,
+                  "src": "1985:16:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_array$_t_struct$_Request_$998_memory_ptr_$dyn_memory_ptr",
+                    "typeString": "struct DoctorHospital.Request[]"
+                  },
+                  "typeName": {
+                    "baseType": {
+                      "id": 1104,
+                      "nodeType": "UserDefinedTypeName",
+                      "pathNode": {
+                        "id": 1103,
+                        "name": "Request",
+                        "nameLocations": [
+                          "1985:7:2"
+                        ],
+                        "nodeType": "IdentifierPath",
+                        "referencedDeclaration": 998,
+                        "src": "1985:7:2"
+                      },
+                      "referencedDeclaration": 998,
+                      "src": "1985:7:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_struct$_Request_$998_storage_ptr",
+                        "typeString": "struct DoctorHospital.Request"
+                      }
+                    },
+                    "id": 1105,
+                    "nodeType": "ArrayTypeName",
+                    "src": "1985:9:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                      "typeString": "struct DoctorHospital.Request[]"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "1984:18:2"
+            },
+            "scope": 1229,
+            "src": "1898:157:2",
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1188,
+              "nodeType": "Block",
+              "src": "2126:599:2",
+              "statements": [
+                {
+                  "assignments": [
+                    1124
+                  ],
+                  "declarations": [
+                    {
+                      "constant": false,
+                      "id": 1124,
+                      "mutability": "mutable",
+                      "name": "requests",
+                      "nameLocation": "2155:8:2",
+                      "nodeType": "VariableDeclaration",
+                      "scope": 1188,
+                      "src": "2137:26:2",
+                      "stateVariable": false,
+                      "storageLocation": "storage",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                        "typeString": "struct DoctorHospital.Request[]"
+                      },
+                      "typeName": {
+                        "baseType": {
+                          "id": 1122,
+                          "nodeType": "UserDefinedTypeName",
+                          "pathNode": {
+                            "id": 1121,
+                            "name": "Request",
+                            "nameLocations": [
+                              "2137:7:2"
+                            ],
+                            "nodeType": "IdentifierPath",
+                            "referencedDeclaration": 998,
+                            "src": "2137:7:2"
+                          },
+                          "referencedDeclaration": 998,
+                          "src": "2137:7:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_struct$_Request_$998_storage_ptr",
+                            "typeString": "struct DoctorHospital.Request"
+                          }
+                        },
+                        "id": 1123,
+                        "nodeType": "ArrayTypeName",
+                        "src": "2137:9:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                          "typeString": "struct DoctorHospital.Request[]"
+                        }
+                      },
+                      "visibility": "internal"
+                    }
+                  ],
+                  "id": 1129,
+                  "initialValue": {
+                    "baseExpression": {
+                      "id": 1125,
+                      "name": "hospitalRequests",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1024,
+                      "src": "2166:16:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_struct$_Request_$998_storage_$dyn_storage_$",
+                        "typeString": "mapping(address => struct DoctorHospital.Request storage ref[] storage ref)"
+                      }
+                    },
+                    "id": 1128,
+                    "indexExpression": {
+                      "expression": {
+                        "id": 1126,
+                        "name": "msg",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 4294967281,
+                        "src": "2183:3:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_magic_message",
+                          "typeString": "msg"
+                        }
+                      },
+                      "id": 1127,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "memberLocation": "2187:6:2",
+                      "memberName": "sender",
+                      "nodeType": "MemberAccess",
+                      "src": "2183:10:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_address",
+                        "typeString": "address"
+                      }
+                    },
+                    "isConstant": false,
+                    "isLValue": true,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "nodeType": "IndexAccess",
+                    "src": "2166:28:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage",
+                      "typeString": "struct DoctorHospital.Request storage ref[] storage ref"
+                    }
+                  },
+                  "nodeType": "VariableDeclarationStatement",
+                  "src": "2137:57:2"
+                },
+                {
+                  "body": {
+                    "id": 1186,
+                    "nodeType": "Block",
+                    "src": "2248:470:2",
+                    "statements": [
+                      {
+                        "condition": {
+                          "commonType": {
+                            "typeIdentifier": "t_bool",
+                            "typeString": "bool"
+                          },
+                          "id": 1154,
+                          "isConstant": false,
+                          "isLValue": false,
+                          "isPure": false,
+                          "lValueRequested": false,
+                          "leftExpression": {
+                            "commonType": {
+                              "typeIdentifier": "t_address",
+                              "typeString": "address"
+                            },
+                            "id": 1146,
+                            "isConstant": false,
+                            "isLValue": false,
+                            "isPure": false,
+                            "lValueRequested": false,
+                            "leftExpression": {
+                              "expression": {
+                                "baseExpression": {
+                                  "id": 1141,
+                                  "name": "requests",
+                                  "nodeType": "Identifier",
+                                  "overloadedDeclarations": [],
+                                  "referencedDeclaration": 1124,
+                                  "src": "2285:8:2",
+                                  "typeDescriptions": {
+                                    "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                                    "typeString": "struct DoctorHospital.Request storage ref[] storage pointer"
+                                  }
+                                },
+                                "id": 1143,
+                                "indexExpression": {
+                                  "id": 1142,
+                                  "name": "i",
+                                  "nodeType": "Identifier",
+                                  "overloadedDeclarations": [],
+                                  "referencedDeclaration": 1131,
+                                  "src": "2294:1:2",
+                                  "typeDescriptions": {
+                                    "typeIdentifier": "t_uint256",
+                                    "typeString": "uint256"
+                                  }
+                                },
+                                "isConstant": false,
+                                "isLValue": true,
+                                "isPure": false,
+                                "lValueRequested": false,
+                                "nodeType": "IndexAccess",
+                                "src": "2285:11:2",
+                                "typeDescriptions": {
+                                  "typeIdentifier": "t_struct$_Request_$998_storage",
+                                  "typeString": "struct DoctorHospital.Request storage ref"
+                                }
+                              },
+                              "id": 1144,
+                              "isConstant": false,
+                              "isLValue": true,
+                              "isPure": false,
+                              "lValueRequested": false,
+                              "memberLocation": "2297:6:2",
+                              "memberName": "doctor",
+                              "nodeType": "MemberAccess",
+                              "referencedDeclaration": 994,
+                              "src": "2285:18:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_address",
+                                "typeString": "address"
+                              }
+                            },
+                            "nodeType": "BinaryOperation",
+                            "operator": "==",
+                            "rightExpression": {
+                              "id": 1145,
+                              "name": "doctor",
+                              "nodeType": "Identifier",
+                              "overloadedDeclarations": [],
+                              "referencedDeclaration": 1115,
+                              "src": "2307:6:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_address",
+                                "typeString": "address"
+                              }
+                            },
+                            "src": "2285:28:2",
+                            "typeDescriptions": {
+                              "typeIdentifier": "t_bool",
+                              "typeString": "bool"
+                            }
+                          },
+                          "nodeType": "BinaryOperation",
+                          "operator": "&&",
+                          "rightExpression": {
+                            "commonType": {
+                              "typeIdentifier": "t_enum$_RequestStatus_$992",
+                              "typeString": "enum DoctorHospital.RequestStatus"
+                            },
+                            "id": 1153,
+                            "isConstant": false,
+                            "isLValue": false,
+                            "isPure": false,
+                            "lValueRequested": false,
+                            "leftExpression": {
+                              "expression": {
+                                "baseExpression": {
+                                  "id": 1147,
+                                  "name": "requests",
+                                  "nodeType": "Identifier",
+                                  "overloadedDeclarations": [],
+                                  "referencedDeclaration": 1124,
+                                  "src": "2334:8:2",
+                                  "typeDescriptions": {
+                                    "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                                    "typeString": "struct DoctorHospital.Request storage ref[] storage pointer"
+                                  }
+                                },
+                                "id": 1149,
+                                "indexExpression": {
+                                  "id": 1148,
+                                  "name": "i",
+                                  "nodeType": "Identifier",
+                                  "overloadedDeclarations": [],
+                                  "referencedDeclaration": 1131,
+                                  "src": "2343:1:2",
+                                  "typeDescriptions": {
+                                    "typeIdentifier": "t_uint256",
+                                    "typeString": "uint256"
+                                  }
+                                },
+                                "isConstant": false,
+                                "isLValue": true,
+                                "isPure": false,
+                                "lValueRequested": false,
+                                "nodeType": "IndexAccess",
+                                "src": "2334:11:2",
+                                "typeDescriptions": {
+                                  "typeIdentifier": "t_struct$_Request_$998_storage",
+                                  "typeString": "struct DoctorHospital.Request storage ref"
+                                }
+                              },
+                              "id": 1150,
+                              "isConstant": false,
+                              "isLValue": true,
+                              "isPure": false,
+                              "lValueRequested": false,
+                              "memberLocation": "2346:6:2",
+                              "memberName": "status",
+                              "nodeType": "MemberAccess",
+                              "referencedDeclaration": 997,
+                              "src": "2334:18:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                "typeString": "enum DoctorHospital.RequestStatus"
+                              }
+                            },
+                            "nodeType": "BinaryOperation",
+                            "operator": "==",
+                            "rightExpression": {
+                              "expression": {
+                                "id": 1151,
+                                "name": "RequestStatus",
+                                "nodeType": "Identifier",
+                                "overloadedDeclarations": [],
+                                "referencedDeclaration": 992,
+                                "src": "2356:13:2",
+                                "typeDescriptions": {
+                                  "typeIdentifier": "t_type$_t_enum$_RequestStatus_$992_$",
+                                  "typeString": "type(enum DoctorHospital.RequestStatus)"
+                                }
+                              },
+                              "id": 1152,
+                              "isConstant": false,
+                              "isLValue": false,
+                              "isPure": true,
+                              "lValueRequested": false,
+                              "memberLocation": "2370:7:2",
+                              "memberName": "Pending",
+                              "nodeType": "MemberAccess",
+                              "referencedDeclaration": 989,
+                              "src": "2356:21:2",
+                              "typeDescriptions": {
+                                "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                "typeString": "enum DoctorHospital.RequestStatus"
+                              }
+                            },
+                            "src": "2334:43:2",
+                            "typeDescriptions": {
+                              "typeIdentifier": "t_bool",
+                              "typeString": "bool"
+                            }
+                          },
+                          "src": "2285:92:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_bool",
+                            "typeString": "bool"
+                          }
+                        },
+                        "id": 1185,
+                        "nodeType": "IfStatement",
+                        "src": "2263:444:2",
+                        "trueBody": {
+                          "id": 1184,
+                          "nodeType": "Block",
+                          "src": "2393:314:2",
+                          "statements": [
+                            {
+                              "condition": {
+                                "id": 1155,
+                                "name": "approve",
+                                "nodeType": "Identifier",
+                                "overloadedDeclarations": [],
+                                "referencedDeclaration": 1117,
+                                "src": "2416:7:2",
+                                "typeDescriptions": {
+                                  "typeIdentifier": "t_bool",
+                                  "typeString": "bool"
+                                }
+                              },
+                              "falseBody": {
+                                "id": 1181,
+                                "nodeType": "Block",
+                                "src": "2582:86:2",
+                                "statements": [
+                                  {
+                                    "expression": {
+                                      "id": 1179,
+                                      "isConstant": false,
+                                      "isLValue": false,
+                                      "isPure": false,
+                                      "lValueRequested": false,
+                                      "leftHandSide": {
+                                        "expression": {
+                                          "baseExpression": {
+                                            "id": 1173,
+                                            "name": "requests",
+                                            "nodeType": "Identifier",
+                                            "overloadedDeclarations": [],
+                                            "referencedDeclaration": 1124,
+                                            "src": "2605:8:2",
+                                            "typeDescriptions": {
+                                              "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                                              "typeString": "struct DoctorHospital.Request storage ref[] storage pointer"
+                                            }
+                                          },
+                                          "id": 1175,
+                                          "indexExpression": {
+                                            "id": 1174,
+                                            "name": "i",
+                                            "nodeType": "Identifier",
+                                            "overloadedDeclarations": [],
+                                            "referencedDeclaration": 1131,
+                                            "src": "2614:1:2",
+                                            "typeDescriptions": {
+                                              "typeIdentifier": "t_uint256",
+                                              "typeString": "uint256"
+                                            }
+                                          },
+                                          "isConstant": false,
+                                          "isLValue": true,
+                                          "isPure": false,
+                                          "lValueRequested": false,
+                                          "nodeType": "IndexAccess",
+                                          "src": "2605:11:2",
+                                          "typeDescriptions": {
+                                            "typeIdentifier": "t_struct$_Request_$998_storage",
+                                            "typeString": "struct DoctorHospital.Request storage ref"
+                                          }
+                                        },
+                                        "id": 1176,
+                                        "isConstant": false,
+                                        "isLValue": true,
+                                        "isPure": false,
+                                        "lValueRequested": true,
+                                        "memberLocation": "2617:6:2",
+                                        "memberName": "status",
+                                        "nodeType": "MemberAccess",
+                                        "referencedDeclaration": 997,
+                                        "src": "2605:18:2",
+                                        "typeDescriptions": {
+                                          "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                          "typeString": "enum DoctorHospital.RequestStatus"
+                                        }
+                                      },
+                                      "nodeType": "Assignment",
+                                      "operator": "=",
+                                      "rightHandSide": {
+                                        "expression": {
+                                          "id": 1177,
+                                          "name": "RequestStatus",
+                                          "nodeType": "Identifier",
+                                          "overloadedDeclarations": [],
+                                          "referencedDeclaration": 992,
+                                          "src": "2626:13:2",
+                                          "typeDescriptions": {
+                                            "typeIdentifier": "t_type$_t_enum$_RequestStatus_$992_$",
+                                            "typeString": "type(enum DoctorHospital.RequestStatus)"
+                                          }
+                                        },
+                                        "id": 1178,
+                                        "isConstant": false,
+                                        "isLValue": false,
+                                        "isPure": true,
+                                        "lValueRequested": false,
+                                        "memberLocation": "2640:8:2",
+                                        "memberName": "Rejected",
+                                        "nodeType": "MemberAccess",
+                                        "referencedDeclaration": 991,
+                                        "src": "2626:22:2",
+                                        "typeDescriptions": {
+                                          "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                          "typeString": "enum DoctorHospital.RequestStatus"
+                                        }
+                                      },
+                                      "src": "2605:43:2",
+                                      "typeDescriptions": {
+                                        "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                        "typeString": "enum DoctorHospital.RequestStatus"
+                                      }
+                                    },
+                                    "id": 1180,
+                                    "nodeType": "ExpressionStatement",
+                                    "src": "2605:43:2"
+                                  }
+                                ]
+                              },
+                              "id": 1182,
+                              "nodeType": "IfStatement",
+                              "src": "2412:256:2",
+                              "trueBody": {
+                                "id": 1172,
+                                "nodeType": "Block",
+                                "src": "2425:151:2",
+                                "statements": [
+                                  {
+                                    "expression": {
+                                      "arguments": [
+                                        {
+                                          "expression": {
+                                            "id": 1160,
+                                            "name": "msg",
+                                            "nodeType": "Identifier",
+                                            "overloadedDeclarations": [],
+                                            "referencedDeclaration": 4294967281,
+                                            "src": "2479:3:2",
+                                            "typeDescriptions": {
+                                              "typeIdentifier": "t_magic_message",
+                                              "typeString": "msg"
+                                            }
+                                          },
+                                          "id": 1161,
+                                          "isConstant": false,
+                                          "isLValue": false,
+                                          "isPure": false,
+                                          "lValueRequested": false,
+                                          "memberLocation": "2483:6:2",
+                                          "memberName": "sender",
+                                          "nodeType": "MemberAccess",
+                                          "src": "2479:10:2",
+                                          "typeDescriptions": {
+                                            "typeIdentifier": "t_address",
+                                            "typeString": "address"
+                                          }
+                                        }
+                                      ],
+                                      "expression": {
+                                        "argumentTypes": [
+                                          {
+                                            "typeIdentifier": "t_address",
+                                            "typeString": "address"
+                                          }
+                                        ],
+                                        "expression": {
+                                          "baseExpression": {
+                                            "id": 1156,
+                                            "name": "doctorToHospitals",
+                                            "nodeType": "Identifier",
+                                            "overloadedDeclarations": [],
+                                            "referencedDeclaration": 1018,
+                                            "src": "2448:17:2",
+                                            "typeDescriptions": {
+                                              "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_address_$dyn_storage_$",
+                                              "typeString": "mapping(address => address[] storage ref)"
+                                            }
+                                          },
+                                          "id": 1158,
+                                          "indexExpression": {
+                                            "id": 1157,
+                                            "name": "doctor",
+                                            "nodeType": "Identifier",
+                                            "overloadedDeclarations": [],
+                                            "referencedDeclaration": 1115,
+                                            "src": "2466:6:2",
+                                            "typeDescriptions": {
+                                              "typeIdentifier": "t_address",
+                                              "typeString": "address"
+                                            }
+                                          },
+                                          "isConstant": false,
+                                          "isLValue": true,
+                                          "isPure": false,
+                                          "lValueRequested": false,
+                                          "nodeType": "IndexAccess",
+                                          "src": "2448:25:2",
+                                          "typeDescriptions": {
+                                            "typeIdentifier": "t_array$_t_address_$dyn_storage",
+                                            "typeString": "address[] storage ref"
+                                          }
+                                        },
+                                        "id": 1159,
+                                        "isConstant": false,
+                                        "isLValue": false,
+                                        "isPure": false,
+                                        "lValueRequested": false,
+                                        "memberLocation": "2474:4:2",
+                                        "memberName": "push",
+                                        "nodeType": "MemberAccess",
+                                        "src": "2448:30:2",
+                                        "typeDescriptions": {
+                                          "typeIdentifier": "t_function_arraypush_nonpayable$_t_array$_t_address_$dyn_storage_ptr_$_t_address_$returns$__$attached_to$_t_array$_t_address_$dyn_storage_ptr_$",
+                                          "typeString": "function (address[] storage pointer,address)"
+                                        }
+                                      },
+                                      "id": 1162,
+                                      "isConstant": false,
+                                      "isLValue": false,
+                                      "isPure": false,
+                                      "kind": "functionCall",
+                                      "lValueRequested": false,
+                                      "nameLocations": [],
+                                      "names": [],
+                                      "nodeType": "FunctionCall",
+                                      "src": "2448:42:2",
+                                      "tryCall": false,
+                                      "typeDescriptions": {
+                                        "typeIdentifier": "t_tuple$__$",
+                                        "typeString": "tuple()"
+                                      }
+                                    },
+                                    "id": 1163,
+                                    "nodeType": "ExpressionStatement",
+                                    "src": "2448:42:2"
+                                  },
+                                  {
+                                    "expression": {
+                                      "id": 1170,
+                                      "isConstant": false,
+                                      "isLValue": false,
+                                      "isPure": false,
+                                      "lValueRequested": false,
+                                      "leftHandSide": {
+                                        "expression": {
+                                          "baseExpression": {
+                                            "id": 1164,
+                                            "name": "requests",
+                                            "nodeType": "Identifier",
+                                            "overloadedDeclarations": [],
+                                            "referencedDeclaration": 1124,
+                                            "src": "2513:8:2",
+                                            "typeDescriptions": {
+                                              "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                                              "typeString": "struct DoctorHospital.Request storage ref[] storage pointer"
+                                            }
+                                          },
+                                          "id": 1166,
+                                          "indexExpression": {
+                                            "id": 1165,
+                                            "name": "i",
+                                            "nodeType": "Identifier",
+                                            "overloadedDeclarations": [],
+                                            "referencedDeclaration": 1131,
+                                            "src": "2522:1:2",
+                                            "typeDescriptions": {
+                                              "typeIdentifier": "t_uint256",
+                                              "typeString": "uint256"
+                                            }
+                                          },
+                                          "isConstant": false,
+                                          "isLValue": true,
+                                          "isPure": false,
+                                          "lValueRequested": false,
+                                          "nodeType": "IndexAccess",
+                                          "src": "2513:11:2",
+                                          "typeDescriptions": {
+                                            "typeIdentifier": "t_struct$_Request_$998_storage",
+                                            "typeString": "struct DoctorHospital.Request storage ref"
+                                          }
+                                        },
+                                        "id": 1167,
+                                        "isConstant": false,
+                                        "isLValue": true,
+                                        "isPure": false,
+                                        "lValueRequested": true,
+                                        "memberLocation": "2525:6:2",
+                                        "memberName": "status",
+                                        "nodeType": "MemberAccess",
+                                        "referencedDeclaration": 997,
+                                        "src": "2513:18:2",
+                                        "typeDescriptions": {
+                                          "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                          "typeString": "enum DoctorHospital.RequestStatus"
+                                        }
+                                      },
+                                      "nodeType": "Assignment",
+                                      "operator": "=",
+                                      "rightHandSide": {
+                                        "expression": {
+                                          "id": 1168,
+                                          "name": "RequestStatus",
+                                          "nodeType": "Identifier",
+                                          "overloadedDeclarations": [],
+                                          "referencedDeclaration": 992,
+                                          "src": "2534:13:2",
+                                          "typeDescriptions": {
+                                            "typeIdentifier": "t_type$_t_enum$_RequestStatus_$992_$",
+                                            "typeString": "type(enum DoctorHospital.RequestStatus)"
+                                          }
+                                        },
+                                        "id": 1169,
+                                        "isConstant": false,
+                                        "isLValue": false,
+                                        "isPure": true,
+                                        "lValueRequested": false,
+                                        "memberLocation": "2548:8:2",
+                                        "memberName": "Approved",
+                                        "nodeType": "MemberAccess",
+                                        "referencedDeclaration": 990,
+                                        "src": "2534:22:2",
+                                        "typeDescriptions": {
+                                          "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                          "typeString": "enum DoctorHospital.RequestStatus"
+                                        }
+                                      },
+                                      "src": "2513:43:2",
+                                      "typeDescriptions": {
+                                        "typeIdentifier": "t_enum$_RequestStatus_$992",
+                                        "typeString": "enum DoctorHospital.RequestStatus"
+                                      }
+                                    },
+                                    "id": 1171,
+                                    "nodeType": "ExpressionStatement",
+                                    "src": "2513:43:2"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "id": 1183,
+                              "nodeType": "Break",
+                              "src": "2686:5:2"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "condition": {
+                    "commonType": {
+                      "typeIdentifier": "t_uint256",
+                      "typeString": "uint256"
+                    },
+                    "id": 1137,
+                    "isConstant": false,
+                    "isLValue": false,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "leftExpression": {
+                      "id": 1134,
+                      "name": "i",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1131,
+                      "src": "2222:1:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_uint256",
+                        "typeString": "uint256"
+                      }
+                    },
+                    "nodeType": "BinaryOperation",
+                    "operator": "<",
+                    "rightExpression": {
+                      "expression": {
+                        "id": 1135,
+                        "name": "requests",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 1124,
+                        "src": "2226:8:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_array$_t_struct$_Request_$998_storage_$dyn_storage_ptr",
+                          "typeString": "struct DoctorHospital.Request storage ref[] storage pointer"
+                        }
+                      },
+                      "id": 1136,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "memberLocation": "2235:6:2",
+                      "memberName": "length",
+                      "nodeType": "MemberAccess",
+                      "src": "2226:15:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_uint256",
+                        "typeString": "uint256"
+                      }
+                    },
+                    "src": "2222:19:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_bool",
+                      "typeString": "bool"
+                    }
+                  },
+                  "id": 1187,
+                  "initializationExpression": {
+                    "assignments": [
+                      1131
+                    ],
+                    "declarations": [
+                      {
+                        "constant": false,
+                        "id": 1131,
+                        "mutability": "mutable",
+                        "name": "i",
+                        "nameLocation": "2215:1:2",
+                        "nodeType": "VariableDeclaration",
+                        "scope": 1187,
+                        "src": "2210:6:2",
+                        "stateVariable": false,
+                        "storageLocation": "default",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_uint256",
+                          "typeString": "uint256"
+                        },
+                        "typeName": {
+                          "id": 1130,
+                          "name": "uint",
+                          "nodeType": "ElementaryTypeName",
+                          "src": "2210:4:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_uint256",
+                            "typeString": "uint256"
+                          }
+                        },
+                        "visibility": "internal"
+                      }
+                    ],
+                    "id": 1133,
+                    "initialValue": {
+                      "hexValue": "30",
+                      "id": 1132,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": true,
+                      "kind": "number",
+                      "lValueRequested": false,
+                      "nodeType": "Literal",
+                      "src": "2219:1:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_rational_0_by_1",
+                        "typeString": "int_const 0"
+                      },
+                      "value": "0"
+                    },
+                    "nodeType": "VariableDeclarationStatement",
+                    "src": "2210:10:2"
+                  },
+                  "loopExpression": {
+                    "expression": {
+                      "id": 1139,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "nodeType": "UnaryOperation",
+                      "operator": "++",
+                      "prefix": false,
+                      "src": "2243:3:2",
+                      "subExpression": {
+                        "id": 1138,
+                        "name": "i",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 1131,
+                        "src": "2243:1:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_uint256",
+                          "typeString": "uint256"
+                        }
+                      },
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_uint256",
+                        "typeString": "uint256"
+                      }
+                    },
+                    "id": 1140,
+                    "nodeType": "ExpressionStatement",
+                    "src": "2243:3:2"
+                  },
+                  "nodeType": "ForStatement",
+                  "src": "2205:513:2"
+                }
+              ]
+            },
+            "functionSelector": "93b6c766",
+            "id": 1189,
+            "implemented": true,
+            "kind": "function",
+            "modifiers": [],
+            "name": "respondToRequest",
+            "nameLocation": "2072:16:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1118,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1115,
+                  "mutability": "mutable",
+                  "name": "doctor",
+                  "nameLocation": "2097:6:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1189,
+                  "src": "2089:14:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 1114,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2089:7:2",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                },
+                {
+                  "constant": false,
+                  "id": 1117,
+                  "mutability": "mutable",
+                  "name": "approve",
+                  "nameLocation": "2110:7:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1189,
+                  "src": "2105:12:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_bool",
+                    "typeString": "bool"
+                  },
+                  "typeName": {
+                    "id": 1116,
+                    "name": "bool",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2105:4:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_bool",
+                      "typeString": "bool"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2088:30:2"
+            },
+            "returnParameters": {
+              "id": 1119,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "2126:0:2"
+            },
+            "scope": 1229,
+            "src": "2063:662:2",
+            "stateMutability": "nonpayable",
+            "virtual": false,
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1200,
+              "nodeType": "Block",
+              "src": "2798:55:2",
+              "statements": [
+                {
+                  "expression": {
+                    "baseExpression": {
+                      "id": 1195,
+                      "name": "doctorToHospitals",
+                      "nodeType": "Identifier",
+                      "overloadedDeclarations": [],
+                      "referencedDeclaration": 1018,
+                      "src": "2816:17:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_mapping$_t_address_$_t_array$_t_address_$dyn_storage_$",
+                        "typeString": "mapping(address => address[] storage ref)"
+                      }
+                    },
+                    "id": 1198,
+                    "indexExpression": {
+                      "expression": {
+                        "id": 1196,
+                        "name": "msg",
+                        "nodeType": "Identifier",
+                        "overloadedDeclarations": [],
+                        "referencedDeclaration": 4294967281,
+                        "src": "2834:3:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_magic_message",
+                          "typeString": "msg"
+                        }
+                      },
+                      "id": 1197,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "lValueRequested": false,
+                      "memberLocation": "2838:6:2",
+                      "memberName": "sender",
+                      "nodeType": "MemberAccess",
+                      "src": "2834:10:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_address",
+                        "typeString": "address"
+                      }
+                    },
+                    "isConstant": false,
+                    "isLValue": true,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "nodeType": "IndexAccess",
+                    "src": "2816:29:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_address_$dyn_storage",
+                      "typeString": "address[] storage ref"
+                    }
+                  },
+                  "functionReturnParameters": 1194,
+                  "id": 1199,
+                  "nodeType": "Return",
+                  "src": "2809:36:2"
+                }
+              ]
+            },
+            "functionSelector": "f52caeb2",
+            "id": 1201,
+            "implemented": true,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getMyHospitals",
+            "nameLocation": "2742:14:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1190,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "2756:2:2"
+            },
+            "returnParameters": {
+              "id": 1194,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1193,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1201,
+                  "src": "2780:16:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_array$_t_address_$dyn_memory_ptr",
+                    "typeString": "address[]"
+                  },
+                  "typeName": {
+                    "baseType": {
+                      "id": 1191,
+                      "name": "address",
+                      "nodeType": "ElementaryTypeName",
+                      "src": "2780:7:2",
+                      "stateMutability": "nonpayable",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_address",
+                        "typeString": "address"
+                      }
+                    },
+                    "id": 1192,
+                    "nodeType": "ArrayTypeName",
+                    "src": "2780:9:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_address_$dyn_storage_ptr",
+                      "typeString": "address[]"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2779:18:2"
+            },
+            "scope": 1229,
+            "src": "2733:120:2",
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1218,
+              "nodeType": "Block",
+              "src": "2961:137:2",
+              "statements": [
+                {
+                  "expression": {
+                    "id": 1214,
+                    "isConstant": false,
+                    "isLValue": false,
+                    "isPure": false,
+                    "lValueRequested": false,
+                    "leftHandSide": {
+                      "components": [
+                        {
+                          "id": 1208,
+                          "name": "name",
+                          "nodeType": "Identifier",
+                          "overloadedDeclarations": [],
+                          "referencedDeclaration": 1206,
+                          "src": "2973:4:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_string_memory_ptr",
+                            "typeString": "string memory"
+                          }
+                        },
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                      ],
+                      "id": 1209,
+                      "isConstant": false,
+                      "isInlineArray": false,
+                      "isLValue": true,
+                      "isPure": false,
+                      "lValueRequested": true,
+                      "nodeType": "TupleExpression",
+                      "src": "2972:22:2",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_tuple$_t_string_memory_ptr_$__$__$__$__$__$__$__$__$",
+                        "typeString": "tuple(string memory,,,,,,,,)"
+                      }
+                    },
+                    "nodeType": "Assignment",
+                    "operator": "=",
+                    "rightHandSide": {
+                      "arguments": [
+                        {
+                          "id": 1212,
+                          "name": "hospital",
+                          "nodeType": "Identifier",
+                          "overloadedDeclarations": [],
+                          "referencedDeclaration": 1203,
+                          "src": "3049:8:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_address",
+                            "typeString": "address"
+                          }
+                        }
+                      ],
+                      "expression": {
+                        "argumentTypes": [
+                          {
+                            "typeIdentifier": "t_address",
+                            "typeString": "address"
+                          }
+                        ],
+                        "expression": {
+                          "id": 1210,
+                          "name": "hospitalRegistry",
+                          "nodeType": "Identifier",
+                          "overloadedDeclarations": [],
+                          "referencedDeclaration": 1001,
+                          "src": "2997:16:2",
+                          "typeDescriptions": {
+                            "typeIdentifier": "t_contract$_IHospitalRegistry_$988",
+                            "typeString": "contract IHospitalRegistry"
+                          }
+                        },
+                        "id": 1211,
+                        "isConstant": false,
+                        "isLValue": false,
+                        "isPure": false,
+                        "lValueRequested": false,
+                        "memberLocation": "3014:20:2",
+                        "memberName": "getHospitalByAddress",
+                        "nodeType": "MemberAccess",
+                        "referencedDeclaration": 987,
+                        "src": "2997:37:2",
+                        "typeDescriptions": {
+                          "typeIdentifier": "t_function_external_view$_t_address_$returns$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_bool_$",
+                          "typeString": "function (address) view external returns (string memory,string memory,string memory,string memory,string memory,string memory,string memory,string memory,bool)"
+                        }
+                      },
+                      "id": 1213,
+                      "isConstant": false,
+                      "isLValue": false,
+                      "isPure": false,
+                      "kind": "functionCall",
+                      "lValueRequested": false,
+                      "nameLocations": [],
+                      "names": [],
+                      "nodeType": "FunctionCall",
+                      "src": "2997:71:2",
+                      "tryCall": false,
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_tuple$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_string_memory_ptr_$_t_bool_$",
+                        "typeString": "tuple(string memory,string memory,string memory,string memory,string memory,string memory,string memory,string memory,bool)"
+                      }
+                    },
+                    "src": "2972:96:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_tuple$__$",
+                      "typeString": "tuple()"
+                    }
+                  },
+                  "id": 1215,
+                  "nodeType": "ExpressionStatement",
+                  "src": "2972:96:2"
+                },
+                {
+                  "expression": {
+                    "id": 1216,
+                    "name": "name",
+                    "nodeType": "Identifier",
+                    "overloadedDeclarations": [],
+                    "referencedDeclaration": 1206,
+                    "src": "3086:4:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_memory_ptr",
+                      "typeString": "string memory"
+                    }
+                  },
+                  "functionReturnParameters": 1207,
+                  "id": 1217,
+                  "nodeType": "Return",
+                  "src": "3079:11:2"
+                }
+              ]
+            },
+            "functionSelector": "3285b82d",
+            "id": 1219,
+            "implemented": true,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getHospitalName",
+            "nameLocation": "2870:15:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1204,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1203,
+                  "mutability": "mutable",
+                  "name": "hospital",
+                  "nameLocation": "2904:8:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1219,
+                  "src": "2896:16:2",
+                  "stateVariable": false,
+                  "storageLocation": "default",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_address",
+                    "typeString": "address"
+                  },
+                  "typeName": {
+                    "id": 1202,
+                    "name": "address",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2896:7:2",
+                    "stateMutability": "nonpayable",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_address",
+                      "typeString": "address"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2885:34:2"
+            },
+            "returnParameters": {
+              "id": 1207,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1206,
+                  "mutability": "mutable",
+                  "name": "name",
+                  "nameLocation": "2955:4:2",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1219,
+                  "src": "2941:18:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_string_memory_ptr",
+                    "typeString": "string"
+                  },
+                  "typeName": {
+                    "id": 1205,
+                    "name": "string",
+                    "nodeType": "ElementaryTypeName",
+                    "src": "2941:6:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_string_storage_ptr",
+                      "typeString": "string"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "2940:20:2"
+            },
+            "scope": 1229,
+            "src": "2861:237:2",
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "public"
+          },
+          {
+            "body": {
+              "id": 1227,
+              "nodeType": "Block",
+              "src": "3169:35:2",
+              "statements": [
+                {
+                  "expression": {
+                    "id": 1225,
+                    "name": "hospitals",
+                    "nodeType": "Identifier",
+                    "overloadedDeclarations": [],
+                    "referencedDeclaration": 1027,
+                    "src": "3187:9:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_address_$dyn_storage",
+                      "typeString": "address[] storage ref"
+                    }
+                  },
+                  "functionReturnParameters": 1224,
+                  "id": 1226,
+                  "nodeType": "Return",
+                  "src": "3180:16:2"
+                }
+              ]
+            },
+            "functionSelector": "1aecb28b",
+            "id": 1228,
+            "implemented": true,
+            "kind": "function",
+            "modifiers": [],
+            "name": "getHospitals",
+            "nameLocation": "3115:12:2",
+            "nodeType": "FunctionDefinition",
+            "parameters": {
+              "id": 1220,
+              "nodeType": "ParameterList",
+              "parameters": [],
+              "src": "3127:2:2"
+            },
+            "returnParameters": {
+              "id": 1224,
+              "nodeType": "ParameterList",
+              "parameters": [
+                {
+                  "constant": false,
+                  "id": 1223,
+                  "mutability": "mutable",
+                  "name": "",
+                  "nameLocation": "-1:-1:-1",
+                  "nodeType": "VariableDeclaration",
+                  "scope": 1228,
+                  "src": "3151:16:2",
+                  "stateVariable": false,
+                  "storageLocation": "memory",
+                  "typeDescriptions": {
+                    "typeIdentifier": "t_array$_t_address_$dyn_memory_ptr",
+                    "typeString": "address[]"
+                  },
+                  "typeName": {
+                    "baseType": {
+                      "id": 1221,
+                      "name": "address",
+                      "nodeType": "ElementaryTypeName",
+                      "src": "3151:7:2",
+                      "stateMutability": "nonpayable",
+                      "typeDescriptions": {
+                        "typeIdentifier": "t_address",
+                        "typeString": "address"
+                      }
+                    },
+                    "id": 1222,
+                    "nodeType": "ArrayTypeName",
+                    "src": "3151:9:2",
+                    "typeDescriptions": {
+                      "typeIdentifier": "t_array$_t_address_$dyn_storage_ptr",
+                      "typeString": "address[]"
+                    }
+                  },
+                  "visibility": "internal"
+                }
+              ],
+              "src": "3150:18:2"
+            },
+            "scope": 1229,
+            "src": "3106:98:2",
+            "stateMutability": "view",
+            "virtual": false,
+            "visibility": "public"
+          }
+        ],
+        "scope": 1230,
+        "src": "627:2580:2",
+        "usedErrors": [],
+        "usedEvents": []
+      }
+    ],
+    "src": "33:3176:2"
+  },
+  "compiler": {
+    "name": "solc",
+    "version": "0.8.20+commit.a1b79de6.Emscripten.clang"
+  },
+  "networks": {},
+  "schemaVersion": "3.4.16",
+  "updatedAt": "2025-08-05T13:19:41.487Z",
+  "devdoc": {
+    "kind": "dev",
+    "methods": {},
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {},
+    "version": 1
+  }
+}

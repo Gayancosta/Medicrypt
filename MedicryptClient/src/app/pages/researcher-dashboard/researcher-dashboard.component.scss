@@ -1,0 +1,398 @@
+.btn-back {
+  background: none;
+  border: none;
+  color: #3b82f6;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-bottom: 20px;
+  padding: 0;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #2563eb;
+    text-decoration: underline;
+  }
+}
+
+.loading {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #6b7280;
+  margin-top: 50px;
+}
+
+.dashboard-content {
+  max-width: 100%;
+}
+
+.welcome-header {
+  margin-bottom: 2rem;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #6b7280;
+    font-size: 1rem;
+  }
+}
+
+// Notification Cards
+.notification-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border-left: 4px solid;
+
+  &.access-requests {
+    border-left-color: #fbbf24;
+  }
+
+  &.payment-requests {
+    border-left-color: #3b82f6;
+  }
+
+  &.lab-recommendations {
+    border-left-color: #06b6d4;
+  }
+
+  &.payment-confirmations {
+    border-left-color: #10b981;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+
+    .icon {
+      margin-right: 0.5rem;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.notification-item {
+  padding: 1rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.access-request {
+    background: #fef3c7;
+
+    p {
+      color: #92400e;
+    }
+  }
+
+  &.payment-request {
+    background: #dbeafe;
+
+    p {
+      color: #1e40af;
+    }
+
+    .amount {
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+  }
+
+  &.lab-recommendation {
+    background: #cffafe;
+
+    p {
+      color: #155e75;
+    }
+
+    .test-details {
+      font-weight: 600;
+      color: #164e63;
+    }
+  }
+
+  &.payment-confirmation {
+    background: #d1fae5;
+
+    p {
+      color: #065f46;
+    }
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &.btn-approve {
+    background: #10b981;
+    color: white;
+
+    &:hover {
+      background: #059669;
+    }
+  }
+
+  &.btn-deny {
+    background: #ef4444;
+    color: white;
+
+    &:hover {
+      background: #dc2626;
+    }
+  }
+
+  &.btn-request {
+    background: #06b6d4;
+    color: white;
+
+    &:hover {
+      background: #0891b2;
+    }
+  }
+}
+
+// Dashboard Grid
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+
+    .icon {
+      margin-right: 0.5rem;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.appointment-card {
+  @media (min-width: 768px) {
+    grid-column: span 1;
+  }
+
+  .appointment-details {
+    background: #dbeafe;
+    padding: 1rem;
+    border-radius: 8px;
+
+    .doctor-name {
+      font-weight: bold;
+      color: #1e40af;
+      margin-bottom: 0.25rem;
+    }
+
+    .specialty {
+      color: #4b5563;
+      margin-bottom: 0.5rem;
+    }
+
+    .date-time {
+      color: #4b5563;
+      font-weight: 500;
+    }
+  }
+}
+
+.activity-card {
+  .no-activity {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin: 0;
+  }
+}
+
+// Action Buttons Grid
+.action-buttons-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.action-button {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.2s;
+  min-height: 120px;
+
+  &:hover {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    transform: translateY(-2px);
+  }
+
+  .icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 0.5rem;
+  }
+
+  span {
+    font-weight: 600;
+    color: #374151;
+  }
+
+  &.records-btn .icon {
+    color: #3b82f6;
+  }
+
+  &.lab-btn .icon {
+    color: #06b6d4;
+  }
+
+  &.claims-btn .icon {
+    color: #10b981;
+  }
+
+  &.access-btn .icon {
+    color: #f59e0b;
+  }
+
+  &.profile-btn .icon {
+    color: #8b5cf6;
+  }
+}
+
+// Icon placeholders (you can replace these with actual icon fonts or SVGs)
+.icon {
+  display: inline-block;
+  
+  &.bell-icon::before { content: "🔔"; }
+  &.dollar-icon::before { content: "💰"; }
+  &.flask-icon::before { content: "🧪"; }
+  &.check-icon::before { content: "✅"; }
+  &.calendar-icon::before { content: "📅"; }
+  &.activity-icon::before { content: "📊"; }
+  &.file-icon::before { content: "📄"; }
+  &.send-icon::before { content: "📤"; }
+  &.shield-icon::before { content: "🛡️"; }
+  &.key-icon::before { content: "🔑"; }
+  &.user-icon::before { content: "👤"; }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .notification-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .action-buttons {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-buttons-grid {
+    grid-template-columns: 1fr;
+  }
+  
+}
+.summary-cards {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+
+    .summary-card {
+      flex: 1;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      background: #fefefe;
+
+      &.upcoming .summary-icon {
+        color: #2b9e45;
+      }
+
+      &.past .summary-icon {
+        color: #777;
+      }
+
+      .summary-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .summary-count {
+        font-size: 1.75rem;
+        font-weight: bold;
+      }
+
+      .summary-note {
+        font-size: 0.9rem;
+        color: #555;
+      }
+    }
+  }

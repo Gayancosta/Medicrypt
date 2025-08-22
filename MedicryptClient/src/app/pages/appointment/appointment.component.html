@@ -1,0 +1,223 @@
+<section class="appointment-page">
+  <div class="container">
+    <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+    <!-- Header -->
+    <div class="page-header">
+      <h1 class="page-title">Appointment Management</h1>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <div class="summary-card upcoming">
+        <div class="summary-icon">📅</div>
+        <div class="summary-content">
+          <h3>Upcoming Appointments</h3>
+          <p class="summary-count">{{ getUpcomingAppointments().length }}</p>
+          <p class="summary-note">Scheduled and awaiting</p>
+        </div>
+      </div>
+
+      <div class="summary-card past">
+        <div class="summary-icon">🕓</div>
+        <div class="summary-content">
+          <h3>Past Appointments</h3>
+          <p class="summary-count">{{ getPastAppointments().length }}</p>
+          <p class="summary-note">Already completed</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div *ngIf="getUpcomingAppointments().length" class="appointment-list-card">
+      <h2>Upcoming Appointments</h2>
+
+      <div
+        *ngFor="let appt of getUpcomingAppointments(); let i = index"
+        class="appointment-item"
+      >
+        <div class="icon">🟢</div>
+        <div class="details">
+          <div class="section" *ngIf="getDoctorByAddress(appt.doctor) as doc">
+            <p><strong>Doctor:</strong></p>
+            <p>
+              {{ doc.title }} {{ doc.firstName }} {{ doc.lastName }}<br />
+              Specialization: {{ doc.specialization }}<br />
+              Email: {{ doc.email }}
+            </p>
+          </div>
+
+          <div class="section" *ngIf="appt.hospital">
+            <p><strong>Hospital:</strong></p>
+            <p>
+              {{ appt.hospital.name }}<br />
+              Branch: {{ appt.hospital.branch }}<br />
+              Phone: {{ appt.hospital.phone }}<br />
+              Email: {{ appt.hospital.email }}
+            </p>
+          </div>
+
+          <div class="section">
+            <p><strong>Date:</strong> {{ appt.date }} at {{ appt.time }}</p>
+            <p><strong>Reason:</strong> {{ appt.reason || "N/A" }}</p>
+          </div>
+
+          <div class="section">
+            <p><strong>Status:</strong></p>
+            <p
+              [ngClass]="{
+                'status-approved': appt.status === 1,
+                'status-pending': appt.status === 0,
+                'status-rejected': appt.status === 2
+              }"
+            >
+              {{
+                appt.status === 1
+                  ? "Approved"
+                  : appt.status === 0
+                  ? "Pending"
+                  : "Rejected"
+              }}
+            </p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-cancel" (click)="cancelAppointment(appt.id)">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Appointment Card -->
+    <div class="form-card">
+      <div class="card-header">
+        <h2>Book a New Appointment</h2>
+        <p class="card-subtitle">Fill in the form to create an appointment.</p>
+      </div>
+
+      <form
+        (ngSubmit)="bookAppointment()"
+        #appointmentForm="ngForm"
+        class="appointment-form"
+      >
+        <!-- Doctor Selection -->
+        <label for="doctor">Select Doctor</label>
+        <select
+          id="doctor"
+          name="doctor"
+          [(ngModel)]="appointment.doctor"
+          (change)="onDoctorChange()"
+          required
+        >
+          <option value="" disabled selected>Select a doctor</option>
+          <option *ngFor="let doc of doctors" [value]="doc.address">
+            {{ doc.title }} {{ doc.firstName }} {{ doc.lastName }} -
+            {{ doc.specialization }}
+          </option>
+        </select>
+
+        <!-- Hospital Selection (shown after doctor is selected) -->
+        <div *ngIf="doctorHospitals.length > 0">
+          <label for="hospital">Select Hospital</label>
+          <select
+            id="hospital"
+            name="hospital"
+            [(ngModel)]="appointment.hospital"
+            required
+          >
+            <option value="" disabled selected>Select a hospital</option>
+            <option *ngFor="let hosp of doctorHospitals" [value]="hosp.address">
+              {{ hosp.name }} - {{ hosp.branch }}
+            </option>
+          </select>
+        </div>
+
+        <label for="date">Date</label>
+        <input
+          type="date"
+          id="date"
+          name="date"
+          [(ngModel)]="appointment.date"
+          required
+        />
+
+        <label for="time">Time</label>
+        <input
+          type="time"
+          id="time"
+          name="time"
+          [(ngModel)]="appointment.time"
+          required
+        />
+
+        <label for="reason">Reason</label>
+        <textarea
+          id="reason"
+          name="reason"
+          rows="2"
+          [(ngModel)]="appointment.reason"
+        ></textarea>
+
+        <button type="submit" class="btn-submit">Book Appointment</button>
+      </form>
+    </div>
+
+    <!-- Appointment Lists -->
+    <div
+      *ngFor="let appt of getPastAppointments()"
+      class="appointment-list-card"
+    >
+      <h2>Past Appointments</h2>
+      <div
+        *ngFor="let appt of getPastAppointments()"
+        class="appointment-item past"
+      >
+        <div class="details">
+          <div class="section" *ngIf="getDoctorByAddress(appt.doctor) as doc">
+            <p><strong>Doctor:</strong></p>
+            <p>
+              {{ doc.title }} {{ doc.firstName }} {{ doc.lastName }}<br />
+              Specialization: {{ doc.specialization }}<br />
+              Email: {{ doc.email }}
+            </p>
+          </div>
+
+          <div class="section" *ngIf="appt.hospital">
+            <p><strong>Hospital:</strong></p>
+            <p>
+              {{ appt.hospital.name }}<br />
+              Branch: {{ appt.hospital.branch }}<br />
+              Phone: {{ appt.hospital.phone }}<br />
+              Email: {{ appt.hospital.email }}
+            </p>
+          </div>
+
+          <div class="section">
+            <p><strong>Date:</strong> {{ appt.date }} at {{ appt.time }}</p>
+            <p><strong>Reason:</strong> {{ appt.reason || "N/A" }}</p>
+          </div>
+
+          <div class="section">
+            <p><strong>Status:</strong></p>
+            <p
+              [ngClass]="{
+                'status-approved': appt.status === 1,
+                'status-pending': appt.status === 0,
+                'status-rejected': appt.status === 2
+              }"
+            >
+              {{
+                appt.status === 1
+                  ? "Approved"
+                  : appt.status === 0
+                  ? "Pending"
+                  : "Rejected"
+              }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

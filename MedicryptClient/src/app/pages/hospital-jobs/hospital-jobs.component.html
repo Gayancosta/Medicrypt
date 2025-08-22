@@ -1,0 +1,81 @@
+<div class="hospital-jobs-container mt-5">
+  <h2>Manage Doctor Work Requests</h2>
+
+  <div *ngIf="loading">Loading requests...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <!-- Pending Requests -->
+  <h3>Pending Requests</h3>
+  <table *ngIf="pendingRequests.length > 0" class="requests-table">
+    <thead>
+      <tr>
+        <th>Doctor Name</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let req of pendingRequests">
+        <td>{{ req.doctorName }}</td>
+        <td>{{ getStatusText(req.status) }}</td>
+        <td>
+          <button (click)="respond(req.doctor, true)" class="approve-btn">
+            Approve
+          </button>
+          <button (click)="respond(req.doctor, false)" class="decline-btn">
+            Reject
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div *ngIf="!loading && pendingRequests.length === 0">
+    No pending requests.
+  </div>
+
+  <!-- Approved Requests -->
+  <h3>Approved Doctors</h3>
+  <table *ngIf="approvedRequests.length > 0" class="requests-table">
+    <thead>
+      <tr>
+        <th>Doctor Name</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let req of approvedRequests">
+        <td>{{ req.doctorName }}</td>
+        <td>{{ getStatusText(req.status) }}</td>
+        <td>
+          <button (click)="removeDoctor(req.doctor)" class="remove-btn">
+            Remove
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div *ngIf="!loading && approvedRequests.length === 0">
+    No approved doctors.
+  </div>
+
+  <!-- Rejected Requests -->
+  <h3>Rejected Requests</h3>
+  <table *ngIf="rejectedRequests.length > 0" class="requests-table">
+    <thead>
+      <tr>
+        <th>Doctor Name</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let req of rejectedRequests">
+        <td>{{ req.doctorName }}</td>
+        <td>{{ getStatusText(req.status) }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div *ngIf="!loading && rejectedRequests.length === 0">
+    No rejected requests.
+  </div>
+</div>

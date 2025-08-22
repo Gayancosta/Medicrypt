@@ -1,0 +1,144 @@
+<section>
+  <div class="container mt-5">
+    <button class="btn-back" (click)="goBack()">
+      ← Back to Main Dashboard
+    </button>
+
+    <div *ngIf="!doctor" class="loading">Loading doctor dashboard...</div>
+
+    <div *ngIf="doctor" class="dashboard-content">
+      <!-- Welcome Header -->
+      <div class="welcome-header">
+        <h1>Welcome back, Dr. {{ doctor.firstName }} {{ doctor.lastName }}!</h1>
+        <p>Here's a summary of your dashboard.</p>
+      </div>
+
+      <!-- Access Requests from Patients -->
+      <div
+        *ngIf="accessRequests.length > 0"
+        class="notification-card access-requests"
+      >
+        <h2><i class="icon bell-icon"></i> Access Requests</h2>
+        <div
+          *ngFor="let req of accessRequests"
+          class="notification-item access-request"
+        >
+          <p>
+            <strong>{{ req.patientName }}</strong> is requesting access to their
+            medical records.
+          </p>
+          <div class="action-buttons">
+            <button
+              (click)="respondToAccessRequest(req.id, true)"
+              class="btn btn-approve"
+            >
+              Allow
+            </button>
+            <button
+              (click)="respondToAccessRequest(req.id, false)"
+              class="btn btn-deny"
+            >
+              Deny
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab Test Results -->
+      <div *ngIf="labResults.length > 0" class="notification-card lab-results">
+        <h2><i class="icon flask-icon"></i> Lab Test Results</h2>
+        <div
+          *ngFor="let lab of labResults"
+          class="notification-item lab-result"
+        >
+          <p>
+            Lab test result for <strong>{{ lab.patientName }}</strong> is ready.
+          </p>
+          <button (click)="viewLabResult(lab.id)" class="btn btn-view">
+            View Result
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card upcoming-appointments">
+          <div class="summary-icon">📅</div>
+          <div class="summary-content">
+            <h3>Upcoming Appointments</h3>
+            <p class="summary-count">{{ upcomingAppointments.length }}</p>
+            <p class="summary-note">Scheduled and awaiting</p>
+          </div>
+        </div>
+        <div class="summary-card patients">
+          <div class="summary-icon">👥</div>
+          <div class="summary-content">
+            <h3>Patients</h3>
+            <p class="summary-count">{{ totalPatients }}</p>
+            <p class="summary-note">Your active patients</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="">
+        <!-- Upcoming Appointment -->
+        <div
+          class="card appointment-card"
+          *ngIf="upcomingAppointments.length > 0"
+        >
+          <h2><i class="icon calendar-icon"></i> Next Appointment</h2>
+          <div class="appointment-details">
+            <p class="patient-name">
+              Patient: {{ upcomingAppointments[0].patientName }}
+            </p>
+            <p class="date-time">
+              {{
+                formatDateTime(
+                  upcomingAppointments[0].date,
+                  upcomingAppointments[0].time
+                )
+              }}
+            </p>
+            <p>Reason: {{ upcomingAppointments[0].reason }}</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons Grid -->
+        <div class="action-buttons-grid">
+          <button
+            (click)="onNavigate('APPOINTMENTS')"
+            class="action-button lab-btn"
+          >
+            <i class="icon calendar-icon"></i>
+            <span>View Appointments</span>
+          </button>
+
+          <button
+            (click)="onNavigate('PATIENTS')"
+            class="action-button records-btn"
+          >
+            <i class="icon user-icon"></i>
+            <span>Manage Patients</span>
+          </button>
+
+          <button
+            (click)="onNavigate('HOSPITALS')"
+            class="action-button records-btn"
+          >
+            <i class="icon user-icon"></i>
+            <span>Manage Hospitals</span>
+          </button>
+
+          <button
+            (click)="onNavigate('PROFILE')"
+            class="action-button profile-btn"
+          >
+            <i class="icon user-icon"></i>
+            <span>My Profile</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

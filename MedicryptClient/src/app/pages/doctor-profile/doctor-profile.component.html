@@ -1,0 +1,224 @@
+<section class="doctor-profile-page">
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+      <div class="header-content">
+        <h1 class="page-title">Doctor Profile</h1>
+        <div class="header-actions">
+          <button *ngIf="isEditing" (click)="cancelEdit()" class="btn-cancel">
+            Cancel
+          </button>
+          <button
+            (click)="isEditing ? saveProfileChanges() : toggleEdit()"
+            [class]="isEditing ? 'btn-save' : 'btn-edit'"
+            [disabled]="loading"
+          >
+            <span *ngIf="loading" class="loading-spinner"></span>
+            {{ isEditing ? "Save Changes" : "Edit Profile" }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="saveSuccess" class="success-message">
+      <i class="icon check-icon"></i>
+      Profile updated successfully!
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading && !doctor" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading doctor profile...</p>
+    </div>
+
+    <!-- Profile Content -->
+    <div *ngIf="doctor" class="profile-content">
+      <!-- Profile Summary Card -->
+      <div class="profile-summary-card">
+        <div class="profile-avatar">
+          <span>{{ getInitials(doctor.name, doctor) }}</span>
+        </div>
+        <div class="profile-summary-info">
+          <h2>{{ doctor.title }} {{ doctor.name }}</h2>
+          <p class="profile-id">Reg. No: {{ doctor.registrationNumber }}</p>
+          <div class="quick-info">
+            <span class="info-tag">{{ doctor.specialization }}</span>
+            <span class="info-tag">{{ doctor.gender }}</span>
+            <span class="info-tag">{{ doctor.hospitalName }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Form -->
+      <div class="profile-form-card">
+        <form class="profile-form">
+          <!-- Doctor Details Section -->
+          <div class="form-section">
+            <h3 class="section-title">Doctor Details</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Full Name</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="doctor.name"
+                  (input)="handleInputChange($any($event.target).value, 'name')"
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.name }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">NIC</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="doctor.nic"
+                  (input)="handleInputChange($any($event.target).value, 'nic')"
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.nic }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Gender</label>
+                <select
+                  *ngIf="isEditing"
+                  [value]="doctor.gender"
+                  (change)="
+                    handleInputChange($any($event.target).value, 'gender')
+                  "
+                  class="field-input"
+                >
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.gender }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Professional Information Section -->
+          <div class="form-section">
+            <h3 class="section-title">Professional Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Title</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="doctor.title"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'title')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.title }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Specialization</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="doctor.specialization"
+                  (input)="
+                    handleInputChange(
+                      $any($event.target).value,
+                      'specialization'
+                    )
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.specialization }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Hospital</label>
+                <input
+                  *ngIf="isEditing"
+                  type="text"
+                  [value]="doctor.hospitalName"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'hospitalName')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.hospitalName }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Information Section -->
+          <div class="form-section">
+            <h3 class="section-title">Contact Information</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label">Email</label>
+                <input
+                  *ngIf="isEditing"
+                  type="email"
+                  [value]="doctor.email"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'email')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.email }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Phone</label>
+                <input
+                  *ngIf="isEditing"
+                  type="tel"
+                  [value]="doctor.phone"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'phone')
+                  "
+                  class="field-input"
+                />
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.phone }}
+                </div>
+              </div>
+
+              <div class="form-field full-width">
+                <label class="field-label">Address</label>
+                <textarea
+                  *ngIf="isEditing"
+                  [value]="doctor.addressInfo"
+                  (input)="
+                    handleInputChange($any($event.target).value, 'addressInfo')
+                  "
+                  rows="3"
+                  class="field-input field-textarea"
+                ></textarea>
+                <div *ngIf="!isEditing" class="field-display">
+                  {{ doctor.addressInfo }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

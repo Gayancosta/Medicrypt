@@ -1,0 +1,97 @@
+<section>
+  <div class="container mt-5">
+    <button class="btn-back" (click)="goBack()">
+      ← Back to Main Dashboard
+    </button>
+
+    <div *ngIf="!lab" class="loading">Loading lab dashboard...</div>
+
+    <div *ngIf="lab" class="dashboard-content">
+      <!-- Welcome Header -->
+      <div class="welcome-header">
+        <h1>Welcome back, {{ lab.name }} Laboratory!</h1>
+        <p>Here's a summary of your dashboard.</p>
+      </div>
+
+      <!-- Pending Lab Test Requests -->
+      <div
+        *ngIf="pendingTests.length > 0"
+        class="notification-card access-requests"
+      >
+        <h2><i class="icon flask-icon"></i> Pending Test Requests</h2>
+        <div
+          *ngFor="let req of pendingTests"
+          class="notification-item access-request"
+        >
+          <p>
+            <strong>{{ req.patientName }}</strong> has a pending test request:
+            {{ req.testName }}.
+          </p>
+          <div class="action-buttons">
+            <button (click)="startTest(req.id)" class="btn btn-approve">
+              Start Test
+            </button>
+            <button (click)="rejectTest(req.id)" class="btn btn-deny">
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ready Lab Results -->
+      <div
+        *ngIf="readyResults.length > 0"
+        class="notification-card lab-results"
+      >
+        <h2><i class="icon check-icon"></i> Ready Results</h2>
+        <div
+          *ngFor="let result of readyResults"
+          class="notification-item lab-result"
+        >
+          <p>
+            Result for <strong>{{ result.patientName }}</strong> -
+            {{ result.testName }} is ready to deliver.
+          </p>
+          <button (click)="deliverResult(result.id)" class="btn btn-view">
+            Deliver Result
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card upcoming-appointments">
+          <div class="summary-icon">🧪</div>
+          <div class="summary-content">
+            <h3>Pending Tests</h3>
+            <p class="summary-count">{{ pendingTests.length }}</p>
+            <p class="summary-note">Awaiting processing</p>
+          </div>
+        </div>
+        <div class="summary-card patients">
+          <div class="summary-icon">👥</div>
+          <div class="summary-content">
+            <h3>Served Patients</h3>
+            <p class="summary-count">{{ totalPatients }}</p>
+            <p class="summary-note">Total patients served</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Grid -->
+      <div class="action-buttons-grid">
+        <button (click)="onNavigate('TESTS')" class="action-button lab-btn">
+          <i class="icon flask-icon"></i>
+          <span>Manage Tests</span>
+        </button>
+        <button
+          (click)="onNavigate('PROFILE')"
+          class="action-button profile-btn"
+        >
+          <i class="icon user-icon"></i>
+          <span>My Profile</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

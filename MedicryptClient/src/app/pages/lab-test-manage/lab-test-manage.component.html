@@ -1,0 +1,57 @@
+<section>
+  <div class="lab-test-manage">
+    <button (click)="goBack()">← Back</button>
+
+    <h2>Manage Lab Test #{{ requestId }}</h2>
+
+    <div *ngIf="test">
+      <p><strong>Patient:</strong> {{ test.patientName }}</p>
+      <p><strong>Doctor:</strong> {{ test.doctorName }}</p>
+      <p><strong>Test Name:</strong> {{ test.details }}</p>
+      <p><strong>Fee:</strong> {{ displayWeiAsEther(test.fee ?? "0") }} wei</p>
+      <p>
+        <strong>Status:</strong>
+        <span *ngIf="!test.isFeeSet">Fee not set</span>
+        <span *ngIf="test.isFeeSet && !test.resultUploaded"
+          >Awaiting result upload</span
+        >
+        <span *ngIf="test.resultUploaded && !test.isPaid"
+          >Result uploaded, awaiting payment</span
+        >
+        <span *ngIf="test.isPaid">Paid & complete</span>
+      </p>
+    </div>
+
+    <hr />
+
+    <!-- Set Fee -->
+    <div *ngIf="!test?.isFeeSet">
+      <h3>Set Test Fee</h3>
+      <input
+        type="number"
+        [(ngModel)]="feeUsdt"
+        (input)="updateEthEquivalent()"
+        placeholder="Fee in USDT"
+      />
+
+      <p *ngIf="feeEth">
+        Equivalent in ETH: <strong>{{ feeEth }}</strong>
+      </p>
+
+      <button (click)="onSetFee()" [disabled]="settingFee">
+        {{ settingFee ? "Setting..." : "Set Fee" }}
+      </button>
+    </div>
+
+    <hr />
+
+    <!-- Upload Result -->
+    <div *ngIf="test?.isFeeSet && !test?.resultUploaded">
+      <h3>Upload Result</h3>
+      <input type="file" (change)="onFileSelected($event)" />
+      <button (click)="onUploadResult()" [disabled]="uploading">
+        {{ uploading ? "Uploading..." : "Upload Result" }}
+      </button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,19 @@
+.lab-tests-page {
+  padding: 1.5rem;
+
+  h2 {
+    margin-bottom: 1rem;
+  }
+
+  .lab-test-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .lab-test-card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1rem;
+    background: #f9f9f9;
+  }
+}

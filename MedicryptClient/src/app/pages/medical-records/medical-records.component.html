@@ -1,0 +1,118 @@
+<section class="medical-records-page">
+  <div class="container mt-5">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+      <h1 *ngIf="title" class="page-title">{{ title }}</h1>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Loading medical records...</p>
+    </div>
+
+    <!-- Records List -->
+    <div *ngIf="!loading" class="records-container">
+      <div
+        *ngIf="sortedRecords.length > 0; else noRecords"
+        class="records-list"
+      >
+        <div *ngFor="let record of sortedRecords" class="record-card">
+          <!-- Icon and Main Content -->
+          <div class="record-content">
+            <!-- Icon Wrapper -->
+            <div
+              class="icon-wrapper"
+              [ngClass]="getRecordTypeClass(record.type)"
+            >
+              <span class="record-icon">{{ record.icon || "📄" }}</span>
+            </div>
+
+            <!-- Record Details -->
+            <div class="record-details">
+              <!-- Header with Type and Date -->
+              <div class="record-header">
+                <h2 class="record-type">
+                  {{ record.type }} for {{ record.details }}
+                </h2>
+                <span class="record-date">
+                  {{ formatDateTime(record.date) }}
+                </span>
+              </div>
+
+              <!-- File or Details -->
+              <div class="record-body">
+                <div *ngIf="record.file; else detailsOnly" class="file-info">
+                  <p class="file-description">
+                    Report:
+                    <button (click)="viewFile(record)" class="file-link">
+                      {{ record.file.name }}
+                    </button>
+                  </p>
+                </div>
+
+                <ng-template #detailsOnly>
+                  <p *ngIf="record.details" class="record-description">
+                    {{ record.details }}
+                  </p>
+                </ng-template>
+              </div>
+
+              <!-- Provider Information -->
+              <p
+                *ngIf="record.doctor || record.lab || record.provider"
+                class="provider-info"
+              >
+                {{ record.doctor }}
+                {{ record.lab }}
+                {{ record.provider }}
+              </p>
+
+              <!-- 🔹 View Prescription Button -->
+              <button
+                *ngIf="record.type === 'Prescription'"
+                class="btn-view-prescription"
+                (click)="openPrescription(record)"
+              >
+                View Prescription
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Records State -->
+      <ng-template #noRecords>
+        <div class="no-records">
+          <div class="no-records-icon">📋</div>
+          <h3>No Medical Records Found</h3>
+          <p>Your medical records will appear here once they are available.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- 🔹 Modal Popup -->
+    <div
+      class="modal-overlay"
+      *ngIf="selectedPrescription"
+      (click)="closePrescription()"
+    >
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <h2>Prescription Details</h2>
+        <p><strong>Doctor:</strong> {{ selectedPrescription.doctor }}</p>
+
+        <p>
+          <strong>Date:</strong>
+          {{ formatDateTime(selectedPrescription.date || "") }}
+        </p>
+        <strong>Diagnosis:</strong> {{ selectedPrescription.diagnosis }}
+        <p>
+          <strong>Medications:</strong> {{ selectedPrescription.medications }}
+        </p>
+        <p><strong>Notes:</strong> {{ selectedPrescription.notes }}</p>
+        <button class="btn-close" (click)="closePrescription()">Close</button>
+      </div>
+    </div>
+  </div>
+</section>

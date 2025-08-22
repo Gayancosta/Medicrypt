@@ -1,0 +1,12 @@
+/* Bootstrap hides .tab-pane by default; reveal when our Angular class is set */
+.tab-content .dept-pane {
+  display: none;
+}
+.tab-content .dept-pane.active {
+  display: block;
+}
+
+/* Optional: make the left active tab look selected */
+.nav .nav-link.active {
+  font-weight: 600;
+}

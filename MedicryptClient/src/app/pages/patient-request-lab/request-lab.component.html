@@ -1,0 +1,134 @@
+<section>
+  <div class="container mt-5">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">← Back to Dashboard</button>
+      <h1 class="page-title">Request a Lab Report</h1>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="showSuccessMessage" class="success-message">
+      <div class="success-content">
+        <div class="success-icon">✅</div>
+        <h3>Lab Request Submitted Successfully!</h3>
+        <p>
+          Your lab request has been sent to {{ getSelectedLab()?.labName }}. You
+          will be notified once they respond.
+        </p>
+        <button (click)="closeSuccessMessage()" class="btn-close">Close</button>
+      </div>
+    </div>
+
+    <!-- Request Form -->
+    <div *ngIf="!showSuccessMessage" class="form-card">
+      <form (ngSubmit)="onSubmit()" #labForm="ngForm" class="lab-request-form">
+        <!-- Recommendation Notice -->
+        <div *ngIf="recommendation && doctorName" class="recommendation-notice">
+          <div class="notice-icon">💡</div>
+          <div class="notice-content">
+            <h4>{{ doctorName }}'s Recommendation</h4>
+            <p>{{ recommendation }}</p>
+          </div>
+        </div>
+
+        <!-- Laboratory Selection -->
+        <div class="form-group">
+          <label for="laboratory" class="form-label">Select Laboratory *</label>
+          <select
+            id="laboratory"
+            [(ngModel)]="labId"
+            name="laboratory"
+            required
+            class="form-select"
+            [class.error]="errorMessage && !labId"
+          >
+            <option value="">-- Choose a laboratory --</option>
+            <option *ngFor="let lab of laboratories" [value]="lab.address">
+              {{ lab.labName }}
+            </option>
+          </select>
+
+          <!-- Lab Details -->
+          <div *ngIf="getSelectedLab()" class="lab-details">
+            <div class="lab-info">
+              <h4>{{ getSelectedLab()?.labName }}</h4>
+              <p class="lab-address">📍 {{ getSelectedLab()?.addressInfo }}</p>
+              <div class="lab-address">
+                <strong>Specialties: </strong>
+                <span>{{ getSelectedLab()?.branch }}</span>
+                <br />
+                <strong>Specialties: </strong>
+                <span>{{ getSelectedLab()?.phone }}</span>
+                <br />
+                <strong>Email: </strong>
+                <span>{{ getSelectedLab()?.email }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Test Details -->
+        <div class="form-group">
+          <label for="details" class="form-label">Report Details *</label>
+          <textarea
+            id="details"
+            [(ngModel)]="details"
+            name="details"
+            required
+            rows="4"
+            placeholder="e.g., Full Blood Count, Lipid Profile, Liver Function Tests"
+            class="form-textarea"
+            [class.error]="errorMessage && !details.trim()"
+          >
+          </textarea>
+          <div class="form-help">
+            Please specify the type of tests you need. Be as specific as
+            possible to help the laboratory prepare.
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage" class="error-message">
+          <div class="error-icon">⚠️</div>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button
+            type="button"
+            (click)="clearForm()"
+            class="btn btn-secondary"
+            [disabled]="isSubmitting"
+          >
+            Clear Form
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="isSubmitting || !labForm.valid"
+          >
+            <div *ngIf="isSubmitting" class="loading-spinner"></div>
+            <i *ngIf="!isSubmitting" class="icon send-icon"></i>
+            <span>{{
+              isSubmitting ? "Sending Request..." : "Send Request"
+            }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Information Card -->
+    <div *ngIf="!showSuccessMessage" class="info-card">
+      <h3>📋 How it works</h3>
+      <ol class="info-steps">
+        <li>Select your preferred laboratory from the list</li>
+        <li>Describe the specific tests you need</li>
+        <li>Submit your request</li>
+        <li>The laboratory will review and respond with pricing</li>
+        <li>Once approved, schedule your appointment</li>
+      </ol>
+    </div>
+  </div>
+</section>

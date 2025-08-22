@@ -1,0 +1,77 @@
+<section>
+  <div class="mt-5">
+    <div class="page">
+      <header class="header">
+        <button class="btn-back" (click)="goBack()">← Back</button>
+        <h1>Manage Registrations</h1>
+      </header>
+
+      <section *ngIf="loading" class="loading">
+        Loading registrations...
+      </section>
+
+      <section *ngIf="!loading">
+        <h2>Pending Registrations</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Plan</th>
+              <th>Date</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of pendingRegistrations">
+              <td>{{ r.patientName }}</td>
+              <td>{{ r.planName }}</td>
+              <td>{{ r.requestDate | date : "short" }}</td>
+              <td class="right">
+                <button
+                  class="btn-approve"
+                  (click)="approveRegistration(r.patient)"
+                >
+                  Approve
+                </button>
+                <button
+                  class="btn-reject"
+                  (click)="rejectRegistration(r.patient)"
+                >
+                  Reject
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="pendingRegistrations.length === 0">
+              <td colspan="5" class="empty">No pending requests.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section *ngIf="!loading" class="approved-section">
+        <h2>Approved Patients</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Plan</th>
+              <th>Requested On</th>
+              <th>Approved On</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of approvedRegistrations">
+              <td>{{ r.patientName }}</td>
+              <td>{{ r.planName }}</td>
+              <td>{{ r.requestDate | date : "short" }}</td>
+              <td>{{ r.approvedDate | date : "short" }}</td>
+            </tr>
+            <tr *ngIf="approvedRegistrations.length === 0">
+              <td colspan="5" class="empty">No approved patients.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</section>

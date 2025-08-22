@@ -1,0 +1,123 @@
+.insurance-claims-page {
+  padding: 20px;
+
+  h2 {
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  .claims-section {
+    margin-bottom: 40px;
+
+    h3 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: #34495e;
+      border-left: 4px solid #2980b9;
+      padding-left: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+      th,
+      td {
+        padding: 12px 15px;
+        text-align: left;
+        font-size: 0.95rem;
+      }
+
+      th {
+        background: #ecf0f1;
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      tr:nth-child(even) {
+        background: #f9f9f9;
+      }
+
+      tr:hover {
+        background: #f1f7ff;
+      }
+
+      .status {
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 20px;
+        display: inline-block;
+        font-size: 0.85rem;
+
+        &.pending {
+          background: #fff3cd;
+          color: #856404;
+        }
+        &.approved {
+          background: #d4edda;
+          color: #155724;
+        }
+        &.rejected {
+          background: #f8d7da;
+          color: #721c24;
+        }
+      }
+
+      button {
+        padding: 6px 12px;
+        margin-right: 6px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.2s ease-in-out;
+
+        &.approve {
+          background: #28a745;
+          color: white;
+
+          &:hover {
+            background: #218838;
+          }
+        }
+
+        &.reject {
+          background: #dc3545;
+          color: white;
+
+          &:hover {
+            background: #c82333;
+          }
+        }
+      }
+    }
+  }
+
+  .no-data {
+    font-style: italic;
+    color: #7f8c8d;
+    padding: 10px;
+    text-align: center;
+  }
+}
+.btn-back {
+  background: none;
+  border: none;
+  color: #3b82f6;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-bottom: 20px;
+  padding: 0;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #2563eb;
+    text-decoration: underline;
+  }
+}

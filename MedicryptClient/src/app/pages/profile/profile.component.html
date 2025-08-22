@@ -1,0 +1,27 @@
+<section>
+  <h3>Upload Document</h3>
+  <input type="file" (change)="onFileSelected($event)" />
+  <button (click)="upload()">Upload</button>
+
+  <hr />
+
+  <div *ngFor="let file of uploadedFiles" class="file-item">
+    <p>{{ file.filename }} ({{ file.type }})</p>
+
+    <button (click)="viewFile(file)">View</button>
+
+    <div *ngIf="file.requests.length > 0">
+      <h4>Access Requests:</h4>
+      <ul>
+        <li *ngFor="let requester of file.requests">
+          {{ requester }}
+          <button (click)="grantAccess(file.storjPath, requester)">
+            Grant
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <hr />
+  </div>
+</section>

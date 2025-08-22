@@ -1,0 +1,52 @@
+<section class="lab-tests-page">
+  <h2>My Lab Tests</h2>
+
+  <div *ngIf="loading">Loading lab tests...</div>
+  <div *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div *ngIf="!loading && labTests.length === 0">No lab tests found.</div>
+
+  <div *ngIf="labTests.length > 0" class="lab-test-list">
+    <div class="lab-test-card" *ngFor="let test of labTests">
+      <h3>Test #{{ test.id }}</h3>
+      <p><strong>Doctor:</strong> {{ test.doctorName }}</p>
+      <p><strong>Patient:</strong> {{ test.patientName }}</p>
+      <p><strong>Details:</strong> {{ test.details }}</p>
+      <p>
+        <strong>Fee:</strong> {{ test.fee > 0 ? test.fee + " Wei" : "Not Set" }}
+      </p>
+      <p>
+        <strong>Status:</strong>
+        <span *ngIf="test.rejected">❌ Rejected</span>
+        <span *ngIf="!test.rejected && !test.started">⏳ Pending</span>
+        <span *ngIf="test.started && !test.resultUploaded">🔬 In Progress</span>
+        <span *ngIf="test.resultUploaded && !test.isPaid"
+          >📄 Awaiting Payment</span
+        >
+        <span *ngIf="test.resultUploaded && test.isPaid">✅ Completed</span>
+      </p>
+      <div class="action-buttons">
+        <button (click)="startTest(test.id)" class="btn btn-approve">
+          Start Test
+        </button>
+        <button (click)="rejectTest(test.id)" class="btn btn-deny">
+          Reject
+        </button>
+      </div>
+      <div *ngIf="test.storjPath">
+        <button
+          (click)="
+            viewOwnFile({
+              storjPath: test.storjPath,
+              filename: test.filename,
+              type: test.mimeType
+            })
+          "
+          class="btn btn-deny"
+        >
+          View Result
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

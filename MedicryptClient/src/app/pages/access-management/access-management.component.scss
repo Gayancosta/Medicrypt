@@ -1,0 +1,529 @@
+.access-management-page {
+  .page-header {
+    margin-bottom: 2rem;
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.2);
+      color: rgb(0, 0, 0);
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateX(-2px);
+      }
+    }
+
+    .page-title {
+      color: rgb(0, 0, 0);
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  .loading-container {
+    text-align: center;
+    padding: 3rem;
+    color: white;
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+  }
+
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+
+    .summary-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .summary-icon {
+        font-size: 2rem;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+      }
+
+      .summary-content {
+        flex: 1;
+
+        h3 {
+          margin: 0 0 0.25rem 0;
+          font-size: 1rem;
+          font-weight: 600;
+          color: #374151;
+        }
+
+        .summary-count {
+          margin: 0 0 0.25rem 0;
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: #1f2937;
+        }
+
+        .summary-note {
+          margin: 0;
+          font-size: 0.8rem;
+          color: #6b7280;
+        }
+      }
+    }
+  }
+// File Upload Section
+  .upload-section {
+    margin: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1f2937;
+      min-width: 160px;
+    }
+
+    input[type='file'] {
+      flex: 1;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid #d1d5db; // gray-300
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+
+      &:hover {
+        border-color: #667eea; // indigo-500
+      }
+    }
+
+    button {
+      background: #4f46e5; // indigo-600
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+
+      &:hover {
+        background: #4338ca; // indigo-700
+      }
+
+      &:disabled {
+        background: #a5b4fc; // indigo-300
+        cursor: not-allowed;
+      }
+    }
+  }
+.btn-view {
+
+   background: transparent;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.375rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+              color: #1b26bb; /* red-500 */
+              
+
+              &:hover {
+                background: #2dc8f7; /* red-200 */
+              }
+            }
+  // File Info (inside .access-item)
+  .file-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+
+    .file-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+      padding: 0.4rem;
+      border-radius: 0.5rem;
+      background: #e0e7ff; // indigo-100
+      color: #4338ca; // indigo-700
+      user-select: none;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .file-details {
+      flex: 1;
+
+      .file-name {
+        margin: 0 0 0.3rem 0;
+        font-weight: 600;
+        font-size: 1.15rem;
+        color: #1f2937;
+      }
+
+      .file-type {
+        margin: 0 0 0.75rem 0;
+        font-size: 0.9rem;
+        color: #6b7280;
+      }
+
+      .shared-with {
+        font-weight: 500;
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        color: #374151;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin-bottom: 0.4rem;
+          font-size: 0.9rem;
+          color: #374151;
+
+          .requester-address {
+            font-family: monospace;
+            color: #4b5563; // gray-600
+            user-select: text;
+          }
+
+          .requester-role {
+            font-weight: 600;
+            color: #6d28d9; // purple-700
+            text-transform: capitalize;
+          }
+
+          button {
+            background: transparent;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.375rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+
+            &:first-of-type {
+              /* Grant button */
+              color: #059669; /* green-600 */
+              margin-left: auto;
+
+              &:hover {
+                background: #d1fae5; /* green-100 */
+              }
+            }
+
+            &.btn-revoke {
+              color: #ef4444; /* red-500 */
+              
+
+              &:hover {
+                background: #fecaca; /* red-200 */
+              }
+            }
+            &.btn-grant {
+              color: #059669; /* red-500 */
+              
+
+              &:hover {
+                background: #d1fae5; /* red-200 */
+              }
+            }
+            
+          }
+        }
+      }
+    }
+  }
+  .access-card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    overflow: hidden;
+
+    .card-header {
+      padding: 2rem 2rem 1rem 2rem;
+      border-bottom: 1px solid #e5e7eb;
+
+      h2 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+      }
+
+      .card-subtitle {
+        margin: 0;
+        color: #6b7280;
+        font-size: 0.9rem;
+      }
+    }
+
+    .access-list {
+      .access-item {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        .doctor-info {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          flex: 1;
+
+          .doctor-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+          }
+
+          .doctor-details {
+            .doctor-name {
+              margin: 0 0 0.25rem 0;
+              font-size: 1.1rem;
+              font-weight: 600;
+              color: #1f2937;
+            }
+
+            .doctor-specialty {
+              margin: 0 0 0.25rem 0;
+              font-size: 0.9rem;
+              color: #6b7280;
+            }
+
+            .access-date {
+              margin: 0;
+              font-size: 0.8rem;
+              color: #9ca3af;
+            }
+          }
+        }
+
+        .access-info {
+          flex: 2;
+
+          .access-type {
+            margin-bottom: 0.75rem;
+
+            .access-type-badge {
+              display: inline-flex;
+              align-items: center;
+              gap: 0.5rem;
+              padding: 0.5rem 1rem;
+              border-radius: 2rem;
+              font-size: 0.8rem;
+              font-weight: 500;
+
+              &.full {
+                background: #ecfdf5;
+                color: #059669;
+              }
+
+              &.limited {
+                background: #fef3c7;
+                color: #d97706;
+              }
+            }
+          }
+
+          .permissions-list {
+            .permissions-label {
+              margin: 0 0 0.5rem 0;
+              font-size: 0.8rem;
+              font-weight: 500;
+              color: #6b7280;
+            }
+
+            .permissions-tags {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 0.5rem;
+
+              .permission-tag {
+                background: #f3f4f6;
+                color: #374151;
+                padding: 0.25rem 0.75rem;
+                border-radius: 1rem;
+                font-size: 0.75rem;
+                font-weight: 500;
+              }
+            }
+          }
+        }
+
+        .access-actions {
+          .btn-revoke {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+
+            &:hover {
+              background: #dc2626;
+              transform: translateY(-1px);
+            }
+
+            .icon {
+              width: 16px;
+              height: 16px;
+            }
+          }
+        }
+      }
+    }
+
+    .no-access-state {
+      padding: 3rem 2rem;
+      text-align: center;
+
+      .no-access-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+      }
+
+      h3 {
+        margin: 0 0 1rem 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #374151;
+      }
+
+      p {
+        margin: 0;
+        color: #6b7280;
+        max-width: 500px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+    }
+  }
+
+  .help-section {
+    background: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+
+    h3 {
+      margin: 0 0 1.5rem 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .help-content {
+      display: grid;
+      gap: 1rem;
+
+      .help-item {
+        padding: 1rem;
+        background: #f9fafb;
+        border-radius: 0.5rem;
+        border-left: 4px solid #667eea;
+
+        strong {
+          color: #1f2937;
+        }
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .access-management-page {
+    .container {
+      padding: 0 0.5rem;
+    }
+
+    .page-header .page-title {
+      font-size: 2rem;
+    }
+
+    .summary-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .access-card .access-list .access-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+
+      .doctor-info {
+        width: 100%;
+      }
+
+      .access-info {
+        width: 100%;
+      }
+
+      .access-actions {
+        width: 100%;
+
+        .btn-revoke {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}

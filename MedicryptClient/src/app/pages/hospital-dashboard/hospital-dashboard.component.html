@@ -1,0 +1,189 @@
+<section class="hospital-dashboard-page">
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn-back" (click)="goBack()">
+        ← Back to Hospital Search
+      </button>
+      <h1 class="page-title">Hospital Administration</h1>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-cards">
+      <div class="stat-card patients">
+        <div class="stat-icon">👥</div>
+        <div class="stat-content">
+          <h3>Patients</h3>
+          <p class="stat-number">{{ getUserCount("PATIENT") }}</p>
+          <p class="stat-label">Registered patients</p>
+        </div>
+      </div>
+
+      <div class="stat-card doctors">
+        <div class="stat-icon">👨‍⚕️</div>
+        <div class="stat-content">
+          <h3>Doctors</h3>
+          <p class="stat-number">{{ getUserCount("DOCTOR") }}</p>
+          <p class="stat-label">Medical staff</p>
+        </div>
+      </div>
+
+      <div class="stat-card labs">
+        <div class="stat-icon">🧪</div>
+        <div class="stat-content">
+          <h3>Laboratories</h3>
+          <p class="stat-number">{{ getUserCount("LABORATORY") }}</p>
+          <p class="stat-label">Partner labs</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-cards">
+      <div
+        class="stat-card patients"
+        style="cursor: pointer"
+        (click)="goToWorkRequests()"
+        title="Manage Work Requests"
+      >
+        <div class="stat-icon">👥</div>
+        <div class="stat-content">
+          <h3>Jobs</h3>
+          <p class="stat-number">{{ getUserCount("PATIENT") }}</p>
+          <p class="stat-label">Registered patients</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div class="main-card">
+      <!-- Tab Navigation and Actions -->
+      <div class="card-header">
+        <div class="tab-navigation">
+          <button
+            *ngFor="let tab of tabs"
+            (click)="setActiveTab(tab.id)"
+            [class]="'tab-button ' + (activeTab === tab.id ? 'active' : '')"
+            class="tab-button"
+          >
+            <span class="tab-icon">{{ getTabIcon(tab.id) }}</span>
+            <span class="tab-label">{{ tab.label }}</span>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-box">
+            <input
+              type="text"
+              placeholder="Search users..."
+              [value]="searchTerm"
+              (input)="onSearchChange($event)"
+              class="search-input"
+            />
+            <i class="search-icon">🔍</i>
+          </div>
+
+          <button (click)="openModal()" class="btn-add">
+            <i class="add-icon">➕</i>
+            <span>Add New</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="table-container">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th *ngIf="activeTab === 'DOCTORS'">Specialty</th>
+              <th *ngIf="activeTab === 'PATIENTS'">Contact</th>
+              <th *ngIf="activeTab === 'PATIENTS'">Date of Birth</th>
+              <th *ngIf="activeTab === 'LABS'">Contact</th>
+              <th *ngIf="activeTab === 'LABS'">Address</th>
+              <th>Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let userEntry of filteredUsers" class="user-row">
+              <td class="user-name">
+                <div class="user-avatar">
+                  <span>{{ userEntry[1].name.charAt(0) }}</span>
+                </div>
+                <span>{{ userEntry[1].name }}</span>
+              </td>
+              <td *ngIf="activeTab === 'DOCTORS'" class="user-specialty">
+                <span class="specialty-badge">{{
+                  userEntry[1].specialty
+                }}</span>
+              </td>
+              <td *ngIf="activeTab === 'PATIENTS'" class="user-contact">
+                {{ userEntry[1].contact }}
+              </td>
+              <td *ngIf="activeTab === 'PATIENTS'" class="user-dob">
+                {{ userEntry[1].dob }}
+              </td>
+              <td *ngIf="activeTab === 'LABS'" class="user-contact">
+                {{ userEntry[1].contact }}
+              </td>
+              <td *ngIf="activeTab === 'LABS'" class="user-address">
+                {{ userEntry[1].address }}
+              </td>
+              <td class="user-email">{{ userEntry[1].email }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredUsers.length === 0" class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No {{ activeTabLabel }} found</h3>
+          <p *ngIf="searchTerm">
+            Try adjusting your search terms or add a new
+            {{ formatRole(currentRole) }}.
+          </p>
+          <p *ngIf="!searchTerm">
+            No {{ activeTabLabel }} have been added yet.
+          </p>
+          <button (click)="openModal()" class="btn-add-empty">
+            <i class="add-icon">➕</i>
+            Add New {{ formatRole(currentRole) }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Add New {{ formatRole(currentRole) }}</h3>
+          <button (click)="closeModal()" class="modal-close">✕</button>
+        </div>
+
+        <form (ngSubmit)="handleSubmit()" class="modal-form">
+          <div *ngFor="let field of roleFields" class="form-field">
+            <label class="field-label">{{ field.placeholder }}</label>
+            <input
+              [type]="field.type"
+              [placeholder]="field.placeholder"
+              [required]="field.required"
+              [value]="newUserForm[field.name] || ''"
+              (input)="onFormFieldChange($any($event.target).value, field.name)"
+              class="field-input"
+            />
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" (click)="closeModal()" class="btn-cancel">
+              Cancel
+            </button>
+            <button type="submit" class="btn-submit">
+              Add {{ formatRole(currentRole) }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

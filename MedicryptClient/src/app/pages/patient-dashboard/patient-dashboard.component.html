@@ -1,0 +1,277 @@
+<section
+  id="patient-dashboard"
+  class="medicrypt-page d-flex align-items-center"
+>
+  <div class="container mt-5">
+    <button class="btn-back" (click)="goBack()">← Back to Patients</button>
+
+    <div *ngIf="!patient" class="loading">Loading patient dashboard...</div>
+
+    <div *ngIf="patient" class="dashboard-content">
+      <!-- Welcome Header -->
+      <div class="welcome-header">
+        <h1>Welcome back, {{ patient.name }}!</h1>
+        <p>Here's a summary of your health dashboard.</p>
+      </div>
+
+      <!-- Notifications Section -->
+
+      <!-- Access Requests -->
+      <div
+        *ngIf="accessRequests.length > 0"
+        class="notification-card access-requests"
+      >
+        <h2>
+          <i class="icon bell-icon"></i>
+          Access Requests
+        </h2>
+        <div
+          *ngFor="let notification of accessRequests"
+          class="notification-item access-request"
+        >
+          <p>
+            <strong>{{ notification.from.name }}</strong> is requesting access
+            to your medical records.
+          </p>
+          <div class="action-buttons">
+            <button
+              (click)="onRespondToRequest(notification.id, 'approved')"
+              class="btn btn-approve"
+            >
+              Allow
+            </button>
+            <button
+              (click)="onRespondToRequest(notification.id, 'denied')"
+              class="btn btn-deny"
+            >
+              Deny
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab Recommendations -->
+      <div
+        *ngIf="labRecommendations.length > 0"
+        class="notification-card lab-recommendations"
+      >
+        <h2>
+          <i class="icon flask-icon"></i>
+          New Lab Recommendation
+        </h2>
+        <div
+          *ngFor="let notification of labRecommendations"
+          class="notification-item lab-recommendation"
+        >
+          <div class="recommendation-details">
+            <p>
+              <strong>{{ notification.from.name }}</strong> recommended a lab
+              test:
+            </p>
+            <p class="test-details">"{{ notification.details }}"</p>
+          </div>
+          <button
+            (click)="onNavigate('REQUEST_LAB', notification)"
+            class="btn btn-request"
+          >
+            Request Test
+          </button>
+        </div>
+      </div>
+
+      <!-- Claims Section -->
+      <div
+        *ngIf="patient?.insurance || paymentRequests.length > 0"
+        class="notification-card claims-section"
+      >
+        <h2>
+          <i class="icon shield-icon"></i>
+          Insurance / Payment Requests
+        </h2>
+
+        <div
+          *ngFor="let notif of paymentRequests"
+          class="notification-item claim-request"
+        >
+          <div class="claim-details">
+            <p>
+              <strong>{{ notif.reportDetails?.file?.name }}</strong> by
+              {{ notif.from.name }}
+            </p>
+            <p>
+              Amount:
+              <strong
+                >{{ displayWeiAsEther(notif.reportDetails?.amount ?? "0") }}
+              </strong>
+            </p>
+          </div>
+
+          <div class="claim-actions">
+            <!-- Pay Now button -->
+            <button
+              (click)="onPayForLabRequest(notif.id)"
+              [disabled]="notif.status === 'approved'"
+              class="btn btn-pay"
+            >
+              {{ notif.status === "approved" ? "Paid" : "Pay Now" }}
+            </button>
+
+            <!-- Request Insurance button -->
+            <button
+              *ngIf="patient?.insurance && notif.status !== 'approved'"
+              (click)="requestInsuranceClaim(notif)"
+              class="btn btn-insurance"
+            >
+              Request Insurance
+            </button>
+
+            <!-- View Document button -->
+            <button
+              *ngIf="notif._storjPath"
+              (click)="viewDocument(notif._storjPath)"
+              class="btn btn-view"
+            >
+              View Document
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="paymentRequests.length === 0" class="no-claims">
+          No pending claims or payments.
+        </div>
+      </div>
+
+      <!-- Payment Confirmations -->
+      <div
+        *ngIf="paymentConfirmations.length > 0"
+        class="notification-card payment-confirmations"
+      >
+        <h2>
+          <i class="icon check-icon"></i>
+          Notifications
+        </h2>
+        <div
+          *ngFor="let notification of paymentConfirmations"
+          class="notification-item payment-confirmation"
+        >
+          <p>{{ notification.details }}</p>
+        </div>
+      </div>
+
+      <!-- Main Dashboard Grid -->
+      <div class="">
+        <!-- Upcoming Appointment -->
+        <div
+          class="card appointment-card"
+          *ngFor="let appt of upcomingAppointments"
+        >
+          <h2>
+            <i class="icon calendar-icon"></i>
+            Upcoming Appointment
+          </h2>
+          <div class="appointment-details">
+            <!-- Doctor Info -->
+            <p class="doctor-name">
+              <strong>Doctor:</strong> {{ appt.doctor.title }}
+              {{ appt.doctor.firstName }} {{ appt.doctor.lastName }}
+            </p>
+            <p class="specialty">
+              <strong>Specialty:</strong> {{ appt.doctor.specialization }}
+            </p>
+
+            <!-- Hospital Info -->
+            <hr />
+            <p class="hospital">
+              <strong>Hospital:</strong> {{ appt.hospital.name }}
+            </p>
+            <p class="hospital-address">
+              <strong>Address:</strong> {{ appt.hospital.addressInfo }}
+            </p>
+            <p class="hospital-email">
+              <strong>Email:</strong> {{ appt.hospital.email }}
+            </p>
+            <p class="hospital-phone">
+              <strong>Phone:</strong> {{ appt.hospital.phone || "N/A" }}
+            </p>
+
+            <!-- Appointment Info -->
+            <hr />
+            <p class="reason"><strong>Reason:</strong> {{ appt.reason }}</p>
+            <p class="date-time">
+              <strong>Date & Time:</strong> {{ appt.date }} at {{ appt.time }}
+            </p>
+            <p class="status">
+              <strong>Status:</strong>
+              <span
+                [ngClass]="{
+                  'text-green-600': appt.status === 1,
+                  'text-yellow-600': appt.status === 0,
+                  'text-gray-500': appt.isCanceled
+                }"
+              >
+                {{
+                  appt.isCanceled
+                    ? "Canceled"
+                    : appt.status === 1
+                    ? "Confirmed"
+                    : "Pending"
+                }}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons Grid -->
+        <div class="action-buttons-grid">
+          <button
+            (click)="onNavigate('APPOINTMENT')"
+            class="action-button lab-btn"
+          >
+            <i class="icon send-icon"></i>
+            <span>Make Appointment</span>
+          </button>
+
+          <button
+            (click)="onNavigate('RECORDS')"
+            class="action-button records-btn"
+          >
+            <i class="icon file-icon"></i>
+            <span>Medical Records</span>
+          </button>
+
+          <button
+            (click)="onNavigate('REQUEST_LAB')"
+            class="action-button lab-btn"
+          >
+            <i class="icon send-icon"></i>
+            <span>Request Lab Work</span>
+          </button>
+
+          <button
+            (click)="onNavigate('CLAIMS')"
+            class="action-button claims-btn"
+          >
+            <i class="icon shield-icon"></i>
+            <span>Insurance Claims</span>
+          </button>
+
+          <button
+            (click)="onNavigate('ACCESS')"
+            class="action-button access-btn"
+          >
+            <i class="icon key-icon"></i>
+            <span>Manage Access</span>
+          </button>
+
+          <button
+            (click)="onNavigate('PROFILE')"
+            class="action-button profile-btn"
+          >
+            <i class="icon user-icon"></i>
+            <span>My Profile</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

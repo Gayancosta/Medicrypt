@@ -1,0 +1,40 @@
+<form (ngSubmit)="handleSubmit()" class="space-y-4">
+    <h3 class="text-2xl font-semibold text-center">Book a New Appointment</h3>
+    
+    <!-- Doctor Selection -->
+    <div>
+        <label for="doctor" class="block text-sm font-medium text-gray-700">Select Doctor</label>
+        <select id="doctor" name="doctor" [(ngModel)]="appointmentModel.doctorId" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+            <option value="" disabled>-- Choose a doctor --</option>
+            <option *ngFor="let doc of doctors" [value]="doc.id">
+                {{ doc.name }} ({{ doc.specialty }})
+            </option>
+        </select>
+    </div>
+    
+    <!-- Date and Time Selection -->
+    <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label for="date" class="block text-sm font-medium text-gray-700">Date</label>
+            <input type="date" id="date" name="date" [(ngModel)]="appointmentModel.date" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg"/>
+        </div>
+        <div>
+            <label for="time" class="block text-sm font-medium text-gray-700">Time</label>
+            <input type="time" id="time" name="time" [(ngModel)]="appointmentModel.time" required class="mt-1 block w-full p-3 border border-gray-300 rounded-lg"/>
+        </div>
+    </div>
+    
+    <!-- Reason for Visit -->
+    <div>
+        <label for="reason" class="block text-sm font-medium text-gray-700">Reason for Visit</label>
+        <textarea id="reason" name="reason" [(ngModel)]="appointmentModel.reason" required placeholder="e.g., Annual check-up, follow-up, etc." class="mt-1 block w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="pt-2">
+        <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 flex items-center justify-center space-x-2">
+            <lucide-icon name="check-circle" size="18"></lucide-icon>
+            <span>Confirm Appointment</span>
+        </button>
+    </div>
+</form>
