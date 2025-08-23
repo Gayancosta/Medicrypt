@@ -1,8 +1,9 @@
-# MediCrypt - Blockchain-Powered Healthcare Data Management System  
+# MediCrypt – Blockchain-Powered Healthcare Data Management System  
 
 ## 📌 Overview  
-MediCrypt is a **blockchain-powered healthcare data management system** that ensures secure, decentralized, and privacy-preserving medical data storage and access.  
-It uses:  
+**MediCrypt** is a blockchain-powered healthcare data management system that ensures secure, decentralized, and privacy-preserving medical data storage and access.  
+
+The system integrates:  
 - **Angular** for the frontend  
 - **Ethereum (Truffle + Ganache CLI)** for blockchain contracts  
 - **Storj** for decentralized encrypted medical data storage  
@@ -10,11 +11,11 @@ It uses:
 ---
 
 ## 🚀 Features  
-- 🔐 **Blockchain Security** – Immutable and tamper-proof access control.  
-- 🧑‍⚕️ **Patient–Doctor Interaction** – Secure management of prescriptions and diagnoses.  
-- 🧪 **Researcher Portal** – Query anonymized health datasets.  
-- 📂 **Storj Integration** – Encrypted decentralized storage for reports.  
-- 🌍 **Angular Frontend** – Intuitive web interface.  
+- 🔐 **Blockchain Security** – Immutable, tamper-proof access control  
+- 🧑‍⚕️ **Patient–Doctor Interaction** – Secure management of prescriptions and diagnoses  
+- 🧪 **Researcher Portal** – Query anonymized health datasets for medical research  
+- 📂 **Storj Integration** – Encrypted decentralized storage for patient reports  
+- 🌍 **Angular Frontend** – Role-based, intuitive web interface  
 
 ---
 
@@ -22,20 +23,19 @@ It uses:
 - **Frontend:** Angular (TypeScript, Angular CLI)  
 - **Blockchain:** Ethereum (Solidity, Truffle, Ganache CLI)  
 - **Web3 Integration:** Web3.js / Ethers.js  
-- **Storage:** Storj Decentralized Cloud  
-- **Optional:** MongoDB / Firebase (for off-chain indexing)  
+- **Storage:** Storj Decentralized Cloud   
 
 ---
 
 ## ⚙️ Installation & Setup  
 
 ### 1️⃣ Prerequisites  
-- [Node.js](https://nodejs.org/) (>= 16.x)  
-- [Angular CLI](https://angular.io/cli)  
-- [Truffle](https://trufflesuite.com/)  
-- [Ganache CLI](https://github.com/trufflesuite/ganache) (`npm install -g ganache`)  
-- [MetaMask](https://metamask.io/)  
-- [Storj Account](https://www.storj.io/) + API credentials  
+- Node.js (>= 16.x)  
+- Angular CLI  
+- Truffle  
+- Ganache CLI → `npm install -g ganache`  
+- MetaMask (browser extension)  
+- Storj Account + API credentials  
 
 ---
 
@@ -43,46 +43,36 @@ It uses:
 ```bash
 git clone https://github.com/your-username/medicrypt.git
 cd medicrypt
-```  
+```
 
 ---
 
 ### 3️⃣ Start Local Blockchain (Ganache CLI)  
-Run Ganache from the **blockchain folder**:  
-
 ```bash
 cd blockchain
 ganache --db ./ganache-data   --mnemonic "test test test test test test test test test test test junk"   --defaultBalanceEther 1000000000   --chain.chainId 1337   --miner.blockGasLimit 12000000
-```  
-
-✅ This will start a local Ethereum test blockchain with pre-funded accounts.  
+```
+✅ This starts a local Ethereum test blockchain with pre-funded accounts.  
 
 ---
 
 ### 4️⃣ Deploy Smart Contracts  
-
 Compile and migrate contracts:  
 ```bash
 cd blockchain
 truffle compile
 truffle migrate --network development
-```  
+```
 
-🔄 **Important:**  
-Whenever you modify contracts, re-deploy with:  
+Redeploy after changes:  
 ```bash
 truffle migrate --network development --reset
-```  
+```
 
 ---
 
 ### 5️⃣ Contract Deployment Script (`2_deploy_contracts.js`)  
-
-The `2_deploy_contracts.js` file defines how each smart contract is deployed.  
-
-Example deployment file:  
-
-```js
+```javascript
 const HospitalRegistry = artifacts.require("HospitalRegistry");
 const PatientRegistry = artifacts.require("PatientRegistry");
 const DoctorRegistry = artifacts.require("DoctorRegistry");
@@ -97,7 +87,7 @@ const PatientInsurance = artifacts.require("PatientInsurance");
 const PrescriptionResearch = artifacts.require("PrescriptionResearch");
 
 module.exports = async function (deployer, network, accounts) {
-  // Example deployment sequence (uncomment as required)
+  // Uncomment contracts as needed for deployment
 
   // await deployer.deploy(HospitalRegistry);
   // await deployer.deploy(PatientRegistry);
@@ -109,47 +99,43 @@ module.exports = async function (deployer, network, accounts) {
   // await deployer.deploy(AppointmentAccessControl);
   // await deployer.deploy(DoctorHospital);
 
-  // Deploy LabTest
+  // Example: Deploy LabTest + PatientInsurance linkage
   // await deployer.deploy(LabTest);
   // const labTest = await LabTest.deployed();
-
-  // Deploy PatientInsurance
-  // const insuranceCompany = accounts[0]; 
+  // const insuranceCompany = accounts[0];
   // await deployer.deploy(PatientInsurance, { from: insuranceCompany });
   // const patientInsurance = await PatientInsurance.deployed();
-
-  // Link LabTest with PatientInsurance
   // await patientInsurance.setLabTestContract(labTest.address, { from: insuranceCompany });
 
   // Deploy PrescriptionResearch
   deployer.deploy(PrescriptionResearch, []);
 };
-```  
+```
 
-📌 **Usage:** Uncomment the contracts you want to deploy, then run `truffle migrate --reset`.  
+📌 Usage: Uncomment contracts, then run:  
+```bash
+truffle migrate --reset
+```
 
 ---
 
 ### 6️⃣ Configure MetaMask  
-To connect MetaMask to Ganache:  
+- Open MetaMask → Add Network Manually  
+- Fill in:  
+  - **Network Name:** Ganache Local  
+  - **New RPC URL:** `http://127.0.0.1:8545`  
+  - **Chain ID:** `1337`  
+  - **Currency Symbol:** ETH  
+- Import private keys from Ganache terminal output  
 
-1. Open MetaMask → **Add Network Manually**.  
-2. Fill in:  
-   - **Network Name:** Ganache Local  
-   - **New RPC URL:** http://127.0.0.1:8545  
-   - **Chain ID:** 1337  
-   - **Currency Symbol:** ETH  
-3. Import private keys from Ganache terminal output.  
-
-✅ Now MetaMask is connected to your blockchain.  
+✅ MetaMask now connects to your blockchain  
 
 ---
 
 ### 7️⃣ Update Contract Addresses in Frontend  
-
-After deployment, copy the generated contract addresses into `frontend/src/environments/environment.ts`:  
-
-```ts
+After deployment, copy addresses into:  
+`frontend/src/environments/environment.ts`  
+```typescript
 export const environment = {
   production: false,
   hospitalContractAddress: '0x90c84237fDdf091b1E63f369AF122EB46000bc70',
@@ -167,9 +153,9 @@ export const environment = {
 
   web3StorageApiKey: 'YOUR_WEB3_STORAGE_API_KEY',
 };
-```  
+```
 
-⚠️ Every time you **redeploy contracts**, update these addresses.  
+⚠️ Update these each time you redeploy contracts.  
 
 ---
 
@@ -178,23 +164,23 @@ export const environment = {
 cd frontend
 npm install
 ng serve
-```  
-Visit **http://localhost:4200** to access MediCrypt.  
+```
+Visit **http://localhost:4200**  
 
 ---
 
 ### 9️⃣ Configure Storj  
-1. Sign up at [Storj.io](https://www.storj.io/).  
-2. Generate **API Key** and **Access Grant**.  
-3. Add credentials inside `frontend/src/environments/environment.ts`.  
+1. Sign up at [Storj.io](https://storj.io)  
+2. Generate API Key & Access Grant  
+3. Add credentials in `frontend/src/environments/environment.ts`  
 
 ---
 
 ## 🔑 Usage Flow  
-1. **Patient** → Upload encrypted records to Storj.  
-2. **Doctor** → Access records, add prescriptions.  
-3. **Researcher** → Query anonymized data.  
-4. **Blockchain** → Enforces access permissions.  
+1. **Patient** → Upload encrypted medical records to Storj  
+2. **Doctor** → Access patient records, add prescriptions  
+3. **Researcher** → Query anonymized datasets  
+4. **Blockchain** → Enforces role-based access permissions  
 
 ---
 
@@ -206,28 +192,27 @@ MediCrypt/
 │── storage/           # Storj integration scripts
 │── docs/              # Documentation & reports
 │── README.md          # Project instructions
-```  
+```
 
 ---
 
 ## 🧪 Testing  
-
-Smart contract tests:  
+**Smart Contract Tests**  
 ```bash
 cd blockchain
 truffle test
-```  
+```
 
-Frontend tests:  
+**Frontend Tests**  
 ```bash
 cd frontend
 ng test
-```  
+```
 
 ---
 
 ## 📖 Academic Context  
-This project is developed as part of an **MSc dissertation in Network and Information Security (NIS)**, focusing on **blockchain-powered, privacy-preserving healthcare data management using Angular, Ethereum, and Storj**.  
+This project is part of an **MSc Dissertation in Network and Information Security (Kingston University, 2025)**, focusing on **blockchain-powered, privacy-preserving healthcare data management** using Angular, Ethereum, and Storj.  
 
 ---
 
