@@ -38,26 +38,6 @@
         </div>
       </div>
 
-      <!-- Ready Lab Results -->
-      <div
-        *ngIf="readyResults.length > 0"
-        class="notification-card lab-results"
-      >
-        <h2><i class="icon check-icon"></i> Ready Results</h2>
-        <div
-          *ngFor="let result of readyResults"
-          class="notification-item lab-result"
-        >
-          <p>
-            Result for <strong>{{ result.patientName }}</strong> -
-            {{ result.testName }} is ready to deliver.
-          </p>
-          <button (click)="deliverResult(result.id)" class="btn btn-view">
-            Deliver Result
-          </button>
-        </div>
-      </div>
-
       <!-- Summary Cards -->
       <div class="summary-cards">
         <div class="summary-card upcoming-appointments">
@@ -83,6 +63,13 @@
         <button (click)="onNavigate('TESTS')" class="action-button lab-btn">
           <i class="icon flask-icon"></i>
           <span>Manage Tests</span>
+        </button>
+        <button
+          (click)="onNavigate('PATIENTS')"
+          class="action-button records-btn"
+        >
+          <i class="icon user-icon"></i>
+          <span>Manage Patients</span>
         </button>
         <button
           (click)="onNavigate('PROFILE')"

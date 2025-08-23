@@ -74,41 +74,42 @@ export class PatientDetailsComponent implements OnInit {
         uniqueCids.map(async (cid: string) => {
           const parts = cid.split('/');
           const filename = parts[parts.length - 1];
+
+          // Extract original filename and type
           const originalName = filename.includes('-')
             ? filename.substring(0, filename.lastIndexOf('-'))
             : filename;
           const extension = originalName.split('.').pop() || '';
           const type = this.getMimeType(extension);
 
-          const aesKey = await this.web3Service.getSharedKey(
+          // 🔹 Fetch wrapped AES key for logged-in user
+          const account = await this.web3Service.getDefaultAccount();
+          const wrappedKey = await this.web3Service.getSharedKey(
             this.patientAddress,
             cid
           );
-          const hasAccess = !!aesKey;
+
+          console.log(`Wrapped key for ${cid}:`, wrappedKey);
+
+          let hasAccess = false;
+          if (account) {
+            hasAccess = await this.web3Service.checkAccess(cid, account);
+          }
 
           const category = await this.web3Service.getDocumentCategory(cid);
 
-          return {
-            storjPath: cid,
-            filename,
-            type,
-            hasAccess,
-            category,
-          };
+          return { storjPath: cid, filename, type, hasAccess, category };
         })
       );
 
-      // Group files by category EXCEPT prescriptions
+      // Group files by category except prescriptions
       this.patientFilesByCategory = {};
       filesWithCategory.forEach((file) => {
-        if (file.category === 'Prescription') return; // skip for prescription section
         if (!this.patientFilesByCategory[file.category]) {
           this.patientFilesByCategory[file.category] = [];
         }
         this.patientFilesByCategory[file.category].push(file);
       });
-
-      console.log('Files grouped by category:', this.patientFilesByCategory);
     } catch (err) {
       console.error('Failed to load patient files:', err);
     }
@@ -130,6 +131,54 @@ export class PatientDetailsComponent implements OnInit {
     }
   }
 
+  async viewFile(file: { storjPath: string; filename: string; type: string }) {
+    try {
+      const doctorAddress = await this.web3Service.getDefaultAccount();
+
+      // Lazy revoke expired access
+      await this.web3Service.revokeIfExpired(file.storjPath, doctorAddress);
+
+      // Fetch AES key wrapped for this doctor
+      const wrappedKey = await this.web3Service.getSharedKey(
+        this.patientAddress,
+        file.storjPath
+      );
+
+      console.log('DecryptedKey:', wrappedKey);
+
+      if (!wrappedKey) {
+        return alert('Access not granted or expired.');
+      }
+
+      // Fetch the file from backend
+      const response = await fetch(
+        `http://localhost:3000/files/retrieve/${encodeURIComponent(
+          file.filename
+        )}`,
+        {
+          headers: {
+            'x-wrapped-key': wrappedKey,
+            'x-patient-address': doctorAddress, // must be owner
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.statusText}`);
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+
+      this.router.navigate(['/file-viewer'], {
+        state: { fileUrl: url, fileType: file.type, fileName: file.filename },
+      });
+    } catch (err) {
+      console.error('View file error:', err);
+      alert('Failed to view file. Check if access is granted.');
+    }
+  }
+
   async requestAccess(storjPath: string) {
     try {
       await this.web3Service.requestAccess(this.patientAddress, storjPath);
@@ -137,49 +186,6 @@ export class PatientDetailsComponent implements OnInit {
     } catch (err) {
       console.error(err);
       alert('Failed to request access');
-    }
-  }
-
-  async viewFile(file: { storjPath: string; filename: string; type: string }) {
-    try {
-      // 🔹 Get logged-in user's Ethereum address
-      const account = await this.web3Service.getDefaultAccount();
-
-      // 🔹 Lazy revoke if expired
-      await this.web3Service.revokeIfExpired(file.storjPath, account);
-
-      // 🔹 Fetch AES key from blockchain
-      const aesKey = await this.web3Service.getSharedKey(
-        this.patientAddress,
-        file.storjPath
-      );
-
-      if (!aesKey) {
-        alert('Access not granted or has expired. Please request permission.');
-        return;
-      }
-
-      // 🔹 Fetch and decrypt the file from backend
-      const response = await fetch(
-        `http://localhost:3000/retrieve/${encodeURIComponent(file.filename)}`,
-        { headers: { 'x-aes-key': aesKey } }
-      );
-
-      if (!response.ok)
-        throw new Error(`Backend error: ${response.statusText}`);
-
-      const decryptedBlob = await response.blob();
-      const url = URL.createObjectURL(decryptedBlob);
-
-      // 🔹 Navigate to file viewer
-      this.router.navigate(['/file-viewer'], {
-        state: { fileUrl: url, fileType: file.type, fileName: file.filename },
-      });
-
-      console.log('File ready:', { url, type: file.type, name: file.filename });
-    } catch (err) {
-      console.error('View file error:', err);
-      alert('Failed to view file');
     }
   }
 

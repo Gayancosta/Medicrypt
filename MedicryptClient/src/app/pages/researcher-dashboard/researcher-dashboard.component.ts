@@ -1,34 +1,31 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Web3Service } from '../../web3/web3.service';
 
 @Component({
   standalone: true,
   selector: 'app-researcher-dashboard',
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './researcher-dashboard.component.html',
   styleUrls: ['./researcher-dashboard.component.scss'],
 })
 export class ResearcherDashboardComponent implements OnInit {
   researcher: any = null;
+  searchQuery: string = '';
+  allPrescriptions: any[] = []; // all loaded prescriptions
+  prescriptions: any[] = []; // filtered prescriptions
+  loading: boolean = false;
 
-  datasetRequests: any[] = [];
-  publications: any[] = [];
-  highlightedDataset: any = null;
-
-  totalDatasets = 0;
-  ongoingStudies = 0;
+  private searchTimeout: any; // debounce
 
   constructor(private router: Router, private web3: Web3Service) {}
 
   async ngOnInit() {
     await this.web3.ready();
     await this.loadResearcherInfo();
-    await this.loadDatasetRequests();
-    await this.loadPublications();
-    await this.loadDatasets();
-    await this.loadStudies();
+    await this.loadAllPrescriptions();
   }
 
   goBack() {
@@ -44,61 +41,39 @@ export class ResearcherDashboardComponent implements OnInit {
     }
   }
 
-  async loadDatasetRequests() {
+  async loadAllPrescriptions() {
+    this.loading = true;
     try {
-      const address = await this.web3.getDefaultAccount();
-      // this.datasetRequests = await this.web3.getDatasetRequests(address);
+      // load all prescriptions once
+      this.allPrescriptions = await this.web3.getPrescriptionsByDiagnosis('');
+      this.prescriptions = [...this.allPrescriptions];
     } catch (err) {
-      console.error('Failed to load dataset requests', err);
+      console.error('Error fetching prescriptions:', err);
+      this.allPrescriptions = [];
+      this.prescriptions = [];
+    } finally {
+      this.loading = false;
     }
   }
 
-  async loadPublications() {
-    try {
-      // this.publications = await this.web3.getPublicationsForResearcher();
-    } catch (err) {
-      console.error('Failed to load publications', err);
+  onSearchQueryChange(query: string) {
+    // debounce search
+    if (this.searchTimeout) clearTimeout(this.searchTimeout);
+
+    this.searchTimeout = setTimeout(() => {
+      this.performSearch(query);
+    }, 300);
+  }
+
+  private performSearch(query: string) {
+    if (!query.trim()) {
+      this.prescriptions = [...this.allPrescriptions];
+      return;
     }
-  }
 
-  async loadDatasets() {
-    try {
-      // const datasets = await this.web3.getDatasetsForResearcher();
-      // this.totalDatasets = datasets.length;
-      // this.highlightedDataset = datasets[0] || null;
-    } catch (err) {
-      console.error('Failed to load datasets', err);
-    }
-  }
-
-  async loadStudies() {
-    try {
-      // this.ongoingStudies = await this.web3.getOngoingStudiesCount();
-    } catch (err) {
-      console.error('Failed to load studies', err);
-      this.ongoingStudies = 0;
-    }
-  }
-
-  respondToDatasetRequest(requestId: string, approved: boolean) {
-    // TODO: call web3 method to approve/deny dataset request
-    alert(`${approved ? 'Approved' : 'Denied'} dataset request ${requestId}`);
-  }
-
-  viewPublication(pubId: string) {
-    // TODO: navigate to publication detail page
-    alert(`View publication ${pubId}`);
-  }
-
-  onNavigate(route: string) {
-    const routesMap: Record<string, string> = {
-      DATASETS: '/researcher-datasets',
-      STUDIES: '/researcher-studies',
-      PUBLICATIONS: '/researcher-publications',
-      COLLABORATORS: '/researcher-collaborators',
-      PROFILE: '/researcher-profile',
-      MAIN_DASHBOARD: '/main-dashboard',
-    };
-    this.router.navigate([routesMap[route] || '/']);
+    const q = query.toLowerCase();
+    this.prescriptions = this.allPrescriptions.filter((p) =>
+      p.diagnosis.toLowerCase().includes(q)
+    );
   }
 }

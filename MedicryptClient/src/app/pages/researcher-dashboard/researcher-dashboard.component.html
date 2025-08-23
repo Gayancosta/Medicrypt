@@ -9,142 +9,38 @@
     </div>
 
     <div *ngIf="researcher" class="dashboard-content">
-      <!-- Welcome Header -->
       <div class="welcome-header">
         <h1>
           Welcome back, Researcher {{ researcher.firstName }}
           {{ researcher.lastName }}!
         </h1>
-        <p>Here’s a summary of your research dashboard.</p>
+        <p>Search anonymized prescriptions by diagnosis.</p>
       </div>
 
-      <!-- Dataset Access Requests -->
+      <div class="search-container">
+        <input
+          type="text"
+          placeholder="Search by diagnosis..."
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchQueryChange($event)"
+        />
+      </div>
+
+      <div *ngIf="loading" class="loading">Loading prescriptions...</div>
+
       <div
-        *ngIf="datasetRequests.length > 0"
-        class="notification-card dataset-requests"
+        *ngIf="!loading && prescriptions.length > 0"
+        class="prescriptions-grid"
       >
-        <h2><i class="icon database-icon"></i> Dataset Access Requests</h2>
-        <div
-          *ngFor="let req of datasetRequests"
-          class="notification-item dataset-request"
-        >
-          <p>
-            <strong>{{ req.requesterName }}</strong> is requesting access to
-            dataset: <em>{{ req.datasetName }}</em
-            >.
-          </p>
-          <div class="action-buttons">
-            <button
-              (click)="respondToDatasetRequest(req.id, true)"
-              class="btn btn-approve"
-            >
-              Approve
-            </button>
-            <button
-              (click)="respondToDatasetRequest(req.id, false)"
-              class="btn btn-deny"
-            >
-              Deny
-            </button>
-          </div>
+        <div *ngFor="let p of prescriptions" class="prescription-card">
+          <p><strong>Diagnosis:</strong> {{ p.diagnosis }}</p>
+          <p><strong>Medications:</strong> {{ p.medications }}</p>
+          <p><strong>Timestamp:</strong> {{ p.timestamp | date : "medium" }}</p>
         </div>
       </div>
 
-      <!-- New Publications -->
-      <div
-        *ngIf="publications.length > 0"
-        class="notification-card publications"
-      >
-        <h2><i class="icon book-icon"></i> New Publications</h2>
-        <div
-          *ngFor="let pub of publications"
-          class="notification-item publication"
-        >
-          <p>
-            Your paper <strong>{{ pub.title }}</strong> has been published in
-            <em>{{ pub.journal }}</em
-            >.
-          </p>
-          <button (click)="viewPublication(pub.id)" class="btn btn-view">
-            View
-          </button>
-        </div>
-      </div>
-
-      <!-- Summary Cards -->
-      <div class="summary-cards">
-        <div class="summary-card datasets">
-          <div class="summary-icon">📊</div>
-          <div class="summary-content">
-            <h3>Datasets</h3>
-            <p class="summary-count">{{ totalDatasets }}</p>
-            <p class="summary-note">Available for research</p>
-          </div>
-        </div>
-        <div class="summary-card studies">
-          <div class="summary-icon">🔬</div>
-          <div class="summary-content">
-            <h3>Ongoing Studies</h3>
-            <p class="summary-count">{{ ongoingStudies }}</p>
-            <p class="summary-note">Currently active</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Dashboard Grid -->
-      <div class="dashboard-grid">
-        <!-- Highlighted Dataset -->
-        <div class="card dataset-card" *ngIf="highlightedDataset">
-          <h2><i class="icon database-icon"></i> Highlighted Dataset</h2>
-          <div class="dataset-details">
-            <p class="dataset-name">{{ highlightedDataset.name }}</p>
-            <p>Field: {{ highlightedDataset.field }}</p>
-            <p>Contributors: {{ highlightedDataset.contributors }}</p>
-          </div>
-        </div>
-
-        <!-- Action Buttons Grid -->
-        <div class="action-buttons-grid">
-          <button
-            (click)="onNavigate('DATASETS')"
-            class="action-button datasets-btn"
-          >
-            <i class="icon database-icon"></i>
-            <span>Manage Datasets</span>
-          </button>
-
-          <button
-            (click)="onNavigate('STUDIES')"
-            class="action-button studies-btn"
-          >
-            <i class="icon lab-icon"></i>
-            <span>Research Studies</span>
-          </button>
-
-          <button
-            (click)="onNavigate('PUBLICATIONS')"
-            class="action-button pubs-btn"
-          >
-            <i class="icon book-icon"></i>
-            <span>My Publications</span>
-          </button>
-
-          <button
-            (click)="onNavigate('COLLABORATORS')"
-            class="action-button collab-btn"
-          >
-            <i class="icon users-icon"></i>
-            <span>Collaborators</span>
-          </button>
-
-          <button
-            (click)="onNavigate('PROFILE')"
-            class="action-button profile-btn"
-          >
-            <i class="icon user-icon"></i>
-            <span>My Profile</span>
-          </button>
-        </div>
+      <div *ngIf="!loading && prescriptions.length === 0" class="no-results">
+        No prescriptions found.
       </div>
     </div>
   </div>

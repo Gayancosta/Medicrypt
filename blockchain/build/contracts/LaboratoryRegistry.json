@@ -5367,15 +5367,15 @@
       "address": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
       "transactionHash": "0xa2f30fc11a8a295e22c4e6f11f417b328790cefc098838e60e732fa3558051df"
     },
-    "1755850233785": {
+    "1755936172628": {
       "events": {},
       "links": {},
-      "address": "0x124dDf9BdD2DdaD012ef1D5bBd77c00F05C610DA",
-      "transactionHash": "0x0e9b4057ff229947b57ecc3297ae74d8cfa921a52768ba646fc597309f4673d5"
+      "address": "0xa31F4c0eF2935Af25370D9AE275169CCd9793DA3",
+      "transactionHash": "0x5209cae62ad535e7c867ef2fb6fd27e29338b4f4d1e1c701118715fcd81a36c6"
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2025-08-22T08:13:21.611Z",
+  "updatedAt": "2025-08-23T10:41:38.937Z",
   "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",

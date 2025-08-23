@@ -104,6 +104,7 @@ export class LabDashboardComponent implements OnInit {
   onNavigate(route: string) {
     const routesMap: Record<string, string> = {
       TESTS: '/lab-tests',
+      PATIENTS: '/lab-patients',
       PROFILE: '/lab-profile',
     };
     this.router.navigate([routesMap[route] || '/']);

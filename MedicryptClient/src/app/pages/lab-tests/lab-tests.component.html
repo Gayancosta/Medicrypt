@@ -13,8 +13,14 @@
       <p><strong>Patient:</strong> {{ test.patientName }}</p>
       <p><strong>Details:</strong> {{ test.details }}</p>
       <p>
-        <strong>Fee:</strong> {{ test.fee > 0 ? test.fee + " Wei" : "Not Set" }}
+        <strong>Fee:</strong>
+        {{
+          displayWeiAsEther(test.fee.toString())
+            ? displayWeiAsEther(test.fee.toString())
+            : "Not Set"
+        }}
       </p>
+
       <p>
         <strong>Status:</strong>
         <span *ngIf="test.rejected">❌ Rejected</span>

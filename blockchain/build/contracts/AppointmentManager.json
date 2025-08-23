@@ -6608,15 +6608,15 @@
       "address": "0xAA292E8611aDF267e563f334Ee42320aC96D0463",
       "transactionHash": "0x32fd49576b93edae3d5b670fae285fc7fe1aae0fe609c5ed37cfe287da452e17"
     },
-    "1755850233785": {
+    "1755936172628": {
       "events": {},
       "links": {},
-      "address": "0x4ff1f64683785E0460c24A4EF78D582C2488704f",
-      "transactionHash": "0x07c3cf46cc5aee8c90324d1914dbd7032ec8123b795844a3527935c94dcc5ea3"
+      "address": "0x6f2E42BB4176e9A7352a8bF8886255Be9F3D2d13",
+      "transactionHash": "0x8b1ac819dd90d11bfda0a20f95ef8871cf4577991f97d9d16243a29784a61ce4"
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2025-08-22T08:13:21.628Z",
+  "updatedAt": "2025-08-23T10:41:38.952Z",
   "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",

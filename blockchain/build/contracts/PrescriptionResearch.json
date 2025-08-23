@@ -6870,15 +6870,15 @@
       "address": "0x7Cf4be31f546c04787886358b9486ca3d62B9acf",
       "transactionHash": "0xd1dfb0a0500c995953a91e614cfa32d5ff7b1b4f5f4d00659e383aec6b5900c2"
     },
-    "1755850233785": {
+    "1755936172628": {
       "events": {},
       "links": {},
-      "address": "0x1D3EDBa836caB11C26A186873abf0fFeB8bbaE63",
-      "transactionHash": "0xeda7e8cb5f75662ec3dd1db541d7555dc78ce018edfb9a66b45776bd36bd181a"
+      "address": "0x25A1DF485cFBb93117f12fc673D87D1cddEb845a",
+      "transactionHash": "0x2eab3eb4fde2a1009d57f04358af774c7241ca6b2ef5ccbb9f76faa1e1609a3e"
     }
   },
   "schemaVersion": "3.4.16",
-  "updatedAt": "2025-08-22T08:13:21.702Z",
+  "updatedAt": "2025-08-23T10:41:39.008Z",
   "networkType": "ethereum",
   "devdoc": {
     "kind": "dev",

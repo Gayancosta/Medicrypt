@@ -26,6 +26,16 @@ export class LabTestManageComponent implements OnInit {
   ethPrice: number = 0;
   selectedCategory: string | undefined;
 
+  labCategories: string[] = [
+    'Blood Test',
+    'Urine Test',
+    'X-Ray',
+    'MRI',
+    'CT Scan',
+    'Biopsy',
+    'Other',
+  ];
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -124,54 +134,45 @@ export class LabTestManageComponent implements OnInit {
   }
 
   async onUploadResult() {
-    if (!this.file) {
-      alert('Please select a file to upload.');
-      return;
-    }
+    if (!this.file) return alert('Select a file first');
+    if (!this.selectedCategory) return alert('Select a category first');
 
     try {
       this.uploading = true;
       const arrayBuffer = await this.file.arrayBuffer();
       const uniqueFilename = this.file.name + '-' + Date.now();
 
+      const patientAddress = await this.web3.getDefaultAccount(); // Current user address
+
       const res: any = await this.http
-        .post('http://localhost:3000/upload', arrayBuffer, {
+        .post('http://localhost:3000/files/upload', arrayBuffer, {
           headers: {
             'Content-Type': 'application/octet-stream',
             'x-filename': uniqueFilename,
+            'x-category': this.selectedCategory,
+            'x-patient-address': patientAddress, // Backend binds AES key
           },
           responseType: 'json',
         })
-        .toPromise(); // use await
+        .toPromise();
 
-      // 1️⃣ Store document key on-chain (caller becomes owner)
+      console.log('Upload response:', res);
+
+      // Store document key on-chain (patient-bound key from backend)
       await this.web3.storeDocumentKey(
         res.storjPath,
-        res.aesKey,
-        this.selectedCategory || 'Uncategorized'
+        res.wrappedKey, // patient-bound AES key already encrypted
+        this.selectedCategory
       );
       console.log('Document key stored, ownership assigned');
 
-      // 2️⃣ Grant access to patient
-      const aesKey = await this.web3.getOwnDocumentKey(res.storjPath);
-      const patientAddress = this.test.patient; // adjust to your flow
-      const encryptedKeyForPatient = CryptoJS.AES.encrypt(
-        aesKey,
-        patientAddress
-      ).toString();
-      await this.web3.grantAccess(
-        res.storjPath,
-        patientAddress,
-        encryptedKeyForPatient
-      );
-      console.log(`Access granted to patient ${patientAddress}`);
+      // Optional: Grant access to another party (e.g., doctor) if needed
+      // await this.web3.grantAccess(res.storjPath, doctorAddress, encryptedKeyForDoctor);
 
-      // 3️⃣ Update lab result record on blockchain
+      // Update lab result record on blockchain
       await this.web3.uploadLabResult(this.requestId, res.storjPath);
 
-      alert(
-        'File uploaded, key stored, and patient access granted successfully.'
-      );
+      alert('File uploaded, key stored, and lab result updated successfully.');
       await this.loadTestDetails();
     } catch (err) {
       console.error(err);

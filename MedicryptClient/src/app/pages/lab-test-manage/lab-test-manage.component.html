@@ -33,11 +33,9 @@
         (input)="updateEthEquivalent()"
         placeholder="Fee in USDT"
       />
-
       <p *ngIf="feeEth">
         Equivalent in ETH: <strong>{{ feeEth }}</strong>
       </p>
-
       <button (click)="onSetFee()" [disabled]="settingFee">
         {{ settingFee ? "Setting..." : "Set Fee" }}
       </button>
@@ -48,8 +46,20 @@
     <!-- Upload Result -->
     <div *ngIf="test?.isFeeSet && !test?.resultUploaded">
       <h3>Upload Result</h3>
+
+      <!-- Lab Test Category Dropdown -->
+      <label for="category">Select Category:</label>
+      <select id="category" [(ngModel)]="selectedCategory">
+        <option *ngFor="let cat of labCategories" [value]="cat">
+          {{ cat }}
+        </option>
+      </select>
+
       <input type="file" (change)="onFileSelected($event)" />
-      <button (click)="onUploadResult()" [disabled]="uploading">
+      <button
+        (click)="onUploadResult()"
+        [disabled]="uploading || !selectedCategory"
+      >
         {{ uploading ? "Uploading..." : "Upload Result" }}
       </button>
     </div>

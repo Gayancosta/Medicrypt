@@ -12,7 +12,7 @@ import { LoginComponent } from './pages/login/login.component';
 import { HospitalRegistrationComponent } from './pages/registrations/hospital-registration/hospital-registration.component';
 import { DoctorRegistrationComponent } from './pages/registrations/doctor-registration/doctor-registration.component';
 import { InsuranceRegistrationComponent } from './pages/registrations/insurance-registration/insurance-registration.component';
-import { PatientRegistrationComponent } from './pages/registrations/patient-registration/patient-registration.component'; // New import
+import { PatientRegistrationComponent } from './pages/registrations/patient-registration/patient-registration.component';
 import { LaboratoryRegistrationComponent } from './pages/registrations/laboratory-registration/laboratory-registration.component';
 import { ResearcherRegistrationComponent } from './pages/registrations/researcher-registration/researcher-registration.component';
 import { ProfileComponent } from './pages/profile/profile.component';
@@ -43,74 +43,240 @@ import { InsuranceRegistrationsComponent } from './pages/insurance-registrations
 import { InsuranceClaimsComponent } from './pages/insurance-claims/insurance-claims.component';
 import { InsuranceProfileComponent } from './pages/insurance-profile/insurance-profile.component';
 import { InsuranceCustomersComponent } from './pages/insurance-customers/insurance-customers.component';
+import { LabPatientsComponent } from './pages/lab-patients/lab-patients.component';
+
+import { AuthGuard } from './auth.guard';
+import { UserRole } from './enums/user-role.enum';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent },
   { path: 'login', component: LoginComponent },
-  { path: 'profile', component: ProfileComponent },
-  { path: 'file-viewer', component: FileViewerComponent },
-  { path: 'patient', component: PatientComponent },
-  { path: 'patient-dashboard', component: PatientDashboardComponent },
-  { path: 'patient/profile', component: PatientProfileComponent },
-  { path: 'patient-details', component: PatientDetailsComponent },
-  { path: 'patient/appointment', component: AppointmentComponent },
-  { path: 'patient/records', component: MedicalRecordsComponent },
-  { path: 'patient/access', component: AccessManagementComponent },
-  { path: 'patient/lab', component: RequestLabComponent },
-  { path: 'patient/insurance', component: PatientInsuranceComponent },
 
-  { path: 'doctor', component: DoctorComponent },
-  { path: 'doctor-dashboard', component: DoctorDashboardComponent },
-  { path: 'doctor-dashboard', component: DoctorDashboardComponent },
-  { path: 'doctor/profile', component: DoctorProfileComponent },
-  { path: 'doctor-appointments', component: DoctorAppointmentsComponent },
+  // 🔹 Shared
+  { path: 'profile', component: ProfileComponent, canActivate: [AuthGuard] },
+  {
+    path: 'file-viewer',
+    component: FileViewerComponent,
+    canActivate: [AuthGuard],
+  },
+
+  // 🔹 Patient
+  {
+    path: 'patient',
+    component: PatientComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+  {
+    path: 'patient-dashboard',
+    component: PatientDashboardComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+  {
+    path: 'patient/profile',
+    component: PatientProfileComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+  {
+    path: 'patient-details',
+    component: PatientDetailsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient, UserRole.Doctor, UserRole.Laboratory] },
+  },
+  {
+    path: 'patient/appointment',
+    component: AppointmentComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+  {
+    path: 'patient/records',
+    component: MedicalRecordsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+  {
+    path: 'patient/access',
+    component: AccessManagementComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+  {
+    path: 'patient/lab',
+    component: RequestLabComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+  {
+    path: 'patient/insurance',
+    component: PatientInsuranceComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Patient] },
+  },
+
+  // 🔹 Doctor
+  {
+    path: 'doctor',
+    component: DoctorComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor] },
+  },
+  {
+    path: 'doctor-dashboard',
+    component: DoctorDashboardComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor] },
+  },
+  {
+    path: 'doctor/profile',
+    component: DoctorProfileComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor] },
+  },
+  {
+    path: 'doctor-appointments',
+    component: DoctorAppointmentsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor] },
+  },
   {
     path: 'appointment-detail',
     component: AppointmentDetailComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor, UserRole.Patient, UserRole.Laboratory] },
+  },
+  {
+    path: 'doctor-patients',
+    component: DoctorPatientsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor] },
+  },
+  {
+    path: 'doctor-hospitals',
+    component: DoctorHospitalsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor] },
+  },
+  {
+    path: 'doctor-lab-tests',
+    component: DoctorLabTestsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Doctor] },
   },
 
-  { path: 'doctor-patients', component: DoctorPatientsComponent },
-  { path: 'doctor-hospitals', component: DoctorHospitalsComponent },
-  { path: 'doctor-lab-tests', component: DoctorLabTestsComponent },
-  // { path: 'doctor-profile', component: DoctorProfileComponent },
-  { path: 'hospital', component: HospitalComponent },
+  // 🔹 Hospital
+  {
+    path: 'hospital',
+    component: HospitalComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Hospital] },
+  },
   {
     path: 'hospital-dashboard',
     component: HospitalDashboardComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Hospital] },
   },
-  { path: 'hospital-jobs', component: HospitalJobsComponent },
+  {
+    path: 'hospital-jobs',
+    component: HospitalJobsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Hospital] },
+  },
 
-  { path: 'laboratory', component: LaboratoryComponent },
-  { path: 'laboratory-dashboard', component: LabDashboardComponent },
-  { path: 'lab-test-manage/:id', component: LabTestManageComponent },
-  { path: 'lab-tests', component: LabTestsComponent },
-  { path: 'lab-profile', component: LabProfileComponent },
+  // 🔹 Laboratory
+  {
+    path: 'laboratory',
+    component: LaboratoryComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Laboratory] },
+  },
+  {
+    path: 'laboratory-dashboard',
+    component: LabDashboardComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Laboratory] },
+  },
+  {
+    path: 'lab-test-manage/:id',
+    component: LabTestManageComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Laboratory] },
+  },
+  {
+    path: 'lab-tests',
+    component: LabTestsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Laboratory] },
+  },
+  {
+    path: 'lab-profile',
+    component: LabProfileComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Laboratory] },
+  },
+  {
+    path: 'lab-patients',
+    component: LabPatientsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Laboratory] },
+  },
 
-  { path: 'insuarance', component: InsuaranceComponent },
+  // 🔹 Insurance
+  {
+    path: 'insuarance',
+    component: InsuaranceComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Insurance] },
+  },
   {
     path: 'insurance-dashboard',
     component: InsuranceDashboardComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Insurance] },
   },
   {
     path: 'insurance/registrations',
     component: InsuranceRegistrationsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Insurance] },
   },
   {
     path: 'insurance/claims',
     component: InsuranceClaimsComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Insurance] },
   },
-  { path: 'insurance/customers', component: InsuranceCustomersComponent }, // New route for insurance customers
+  {
+    path: 'insurance/customers',
+    component: InsuranceCustomersComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Insurance] },
+  },
   {
     path: 'insurance/profile',
     component: InsuranceProfileComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Insurance] },
   },
 
-  { path: 'researcher', component: ResearcherComponent },
+  // 🔹 Researcher
+  {
+    path: 'researcher',
+    component: ResearcherComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Researcher] },
+  },
   {
     path: 'researcher-dashboard',
     component: ResearcherDashboardComponent,
+    canActivate: [AuthGuard],
+    data: { roles: [UserRole.Researcher] },
   },
 
+  // 🔹 Registrations (open)
   { path: 'registrations', component: RegistrationsComponent },
   { path: 'hospital-registration', component: HospitalRegistrationComponent },
   { path: 'doctor-registration', component: DoctorRegistrationComponent },
@@ -121,11 +287,13 @@ export const routes: Routes = [
   {
     path: 'laboratory-registration',
     component: LaboratoryRegistrationComponent,
-  }, // New route
-  { path: 'patient-registration', component: PatientRegistrationComponent }, // New route for patient registration
+  },
+  { path: 'patient-registration', component: PatientRegistrationComponent },
   {
     path: 'researcher-registration',
     component: ResearcherRegistrationComponent,
-  }, // New route for researcher registration
+  },
+
+  // 🔹 Catch-all
   { path: '**', redirectTo: '' },
 ];

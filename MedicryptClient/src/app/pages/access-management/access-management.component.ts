@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import * as CryptoJS from 'crypto-js';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { HttpClientModule } from '@angular/common/http';
@@ -43,6 +42,7 @@ export class AccessManagementComponent implements OnInit {
 
   async ngOnInit() {
     await this.loadFileAccessInfo();
+    console.log('Files with access:', this.filesWithAccess);
   }
 
   async loadFileAccessInfo() {
@@ -110,13 +110,31 @@ export class AccessManagementComponent implements OnInit {
     doctorAddress: string,
     durationInSeconds: number = 0
   ) {
-    const aesKey = await this.web3.getOwnDocumentKey(storjPath);
-    const encryptedKey = CryptoJS.AES.encrypt(aesKey, doctorAddress).toString();
+    const patientAddress = await this.web3.getDefaultAccount();
+    const CryptoJS = await import('crypto-js');
 
+    // 1️⃣ Get wrapped AES key from blockchain
+    const wrappedKey = await this.web3.getOwnDocumentKey(storjPath);
+    if (!wrappedKey) return alert('No AES key found for this file.');
+
+    // 2️⃣ Decrypt AES key using patient's address
+    const bytes = CryptoJS.AES.decrypt(wrappedKey, patientAddress);
+    const rawAesKey = bytes.toString(CryptoJS.enc.Utf8);
+    if (!rawAesKey) return alert('Failed to decrypt AES key.');
+
+    console.log('Raw AES key:', rawAesKey);
+
+    // 3️⃣ Encrypt AES key for doctor (same as upload)
+    const encryptedForDoctor = CryptoJS.AES.encrypt(
+      rawAesKey,
+      doctorAddress
+    ).toString();
+
+    // 4️⃣ Store encrypted key for doctor on blockchain
     await this.web3.grantAccess(
       storjPath,
       doctorAddress,
-      encryptedKey,
+      encryptedForDoctor,
       durationInSeconds
     );
 
@@ -146,21 +164,27 @@ export class AccessManagementComponent implements OnInit {
     type: string;
   }) {
     try {
-      // 🔹 Get AES key from blockchain (or your web3 service)
-      const aesKey = await this.web3.getOwnDocumentKey(file.storjPath);
-      console.log('AES Key:', aesKey);
+      // 🔹 Get wrapped AES key from blockchain
+      const wrappedKey = await this.web3.getOwnDocumentKey(file.storjPath);
+      const patientAddress = await this.web3.getDefaultAccount(); // current user address
 
-      if (!aesKey) {
+      console.log('Wrapped Key:', wrappedKey);
+      console.log('Patient Address:', patientAddress);
+
+      if (!wrappedKey || !patientAddress) {
         alert('Access not granted yet. Please request permission.');
         return;
       }
 
       // 🔹 Ask backend to retrieve + decrypt file
       const response = await fetch(
-        `http://localhost:3000/retrieve/${encodeURIComponent(file.filename)}`,
+        `http://localhost:3000/files/retrieve/${encodeURIComponent(
+          file.filename
+        )}`,
         {
           headers: {
-            'x-aes-key': aesKey, // backend expects this
+            'x-wrapped-key': wrappedKey, // send wrapped key
+            'x-patient-address': patientAddress, // send user address to unwrap
           },
         }
       );
@@ -217,21 +241,24 @@ export class AccessManagementComponent implements OnInit {
     const arrayBuffer = await this.file.arrayBuffer();
     const uniqueFilename = this.file.name + '-' + Date.now();
 
+    const patientAddress = await this.web3.getDefaultAccount(); // MetaMask
+
     this.http
-      .post('http://localhost:3000/upload', arrayBuffer, {
+      .post('http://localhost:3000/files/upload', arrayBuffer, {
         headers: {
           'Content-Type': 'application/octet-stream',
           'x-filename': uniqueFilename,
-          'x-category': this.selectedCategory, // ✅ send category to backend
+          'x-category': this.selectedCategory,
+          'x-patient-address': patientAddress, // NEW: bind AES key
         },
         responseType: 'json',
       })
       .subscribe(
         async (res: any) => {
-          // Save category + AES key on blockchain
+          console.log('Upload response:', res);
           await this.web3.storeDocumentKey(
             res.storjPath,
-            res.aesKey,
+            res.wrappedKey, // patient-bound AES key
             this.selectedCategory
           );
 

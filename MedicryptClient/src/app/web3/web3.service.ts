@@ -250,7 +250,7 @@ export class Web3Service {
     cid: string,
     granteeAddress: string,
     encryptedAesKeyForGrantee: string,
-    durationInSeconds: number = 0 // optional: 0 = unlimited
+    durationInSeconds: number = 0
   ): Promise<void> {
     await this.ready();
 
@@ -261,7 +261,6 @@ export class Web3Service {
         console.log(`Access duration (seconds): ${durationInSeconds}`);
       }
 
-      // Call smart contract method with duration
       await this.accessControlContract.methods
         .grantAccess(
           cid,
@@ -302,23 +301,15 @@ export class Web3Service {
     patientAddress: string,
     storjPath: string
   ): Promise<string | null> {
-    const account = await this.getDefaultAccount(); // This is the current logged-in user (doctor)
+    const doctorAddress = await this.getDefaultAccount();
 
-    const encryptedKey = await this.accessControlContract.methods
-      .sharedKeys(storjPath, account)
+    const encryptedKey: string = await this.accessControlContract.methods
+      .sharedKeys(storjPath, doctorAddress)
       .call();
+    if (!encryptedKey) return null;
 
-    if (!encryptedKey || encryptedKey === '') {
-      return null; // No access granted
-    }
-
-    console.log('Encrypted AES key:', encryptedKey);
-
-    // Use the doctor account (not patient) as passphrase to decrypt
-    const decrypted = CryptoJS.AES.decrypt(encryptedKey, account);
-    console.log('Decrypted AES key:', decrypted.toString(CryptoJS.enc.Utf8));
-
-    return decrypted.toString(CryptoJS.enc.Utf8);
+    console.log('encryptedKey AES key (doctor):', encryptedKey);
+    return encryptedKey; // hex string
   }
 
   /**
@@ -1453,12 +1444,28 @@ export class Web3Service {
   }
 
   //  Get patients who have used this lab
-  async getPatientsByLab(labAddress: string): Promise<string[]> {
+  // Get patients associated with this lab
+  async getPatientsByLab(labAddress: string): Promise<any[]> {
     await this.ready();
     try {
-      const patients = await this.labTestContract.methods
+      const contract = await this.labTestContract;
+
+      // Get the array of patient Ethereum addresses
+      const patientAddresses = await contract.methods
         .getPatientsByLab(labAddress)
         .call();
+
+      // Map each address to its full patient object and include the address
+      const patients = await Promise.all(
+        patientAddresses.map(async (addr: string) => {
+          const profile = await this.getPatientByAddress(addr);
+          return {
+            ...profile,
+            address: addr, // ✅ include Ethereum address
+          };
+        })
+      );
+
       return patients;
     } catch (err) {
       console.error('Error fetching patients by lab', err);
@@ -2277,5 +2284,48 @@ export class Web3Service {
       console.error('Error updating doctor profile:', err);
       throw err;
     }
+  }
+  async getPrescriptionsByDiagnosis(
+    searchQuery: string
+  ): Promise<
+    {
+      anonId: string;
+      diagnosis: string;
+      medications: string;
+      timestamp: Date;
+    }[]
+  > {
+    const researchCountStr = await this.prescriptionResearchContract.methods
+      .getResearchCount()
+      .call();
+    const researchCount = Number(researchCountStr);
+
+    const batchSize = 50;
+    const results: any[] = [];
+
+    for (let offset = 0; offset < researchCount; offset += batchSize) {
+      const limit = Math.min(batchSize, researchCount - offset);
+      const res = await this.prescriptionResearchContract.methods
+        .getResearchRecords(offset, limit)
+        .call();
+
+      const anonIds = res[0];
+      const diagnoses = res[1];
+      const meds = res[2];
+      const timestamps = res[3];
+
+      for (let i = 0; i < diagnoses.length; i++) {
+        if (diagnoses[i].toLowerCase().includes(searchQuery.toLowerCase())) {
+          results.push({
+            anonId: anonIds[i],
+            diagnosis: diagnoses[i],
+            medications: meds[i],
+            timestamp: new Date(Number(timestamps[i]) * 1000),
+          });
+        }
+      }
+    }
+
+    return results;
   }
 }

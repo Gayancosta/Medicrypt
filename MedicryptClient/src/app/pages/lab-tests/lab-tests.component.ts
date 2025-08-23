@@ -148,29 +148,68 @@ export class LabTestsComponent implements OnInit {
     type: string;
   }) {
     try {
-      // Get AES key for shared access from blockchain (or your web3 service)
-      const aesKey = await this.web3Service.getOwnDocumentKey(file.storjPath);
-      console.log('AES Key:', aesKey);
+      // 1️⃣ Get wrapped AES key from blockchain
+      const wrappedKey = await this.web3Service.getOwnDocumentKey(
+        file.storjPath
+      );
+      const labAddress = await this.web3Service.getDefaultAccount();
 
-      if (!aesKey) {
+      console.log('Wrapped Key:', wrappedKey);
+      console.log('Patient Address:', labAddress);
+
+      if (!wrappedKey || !labAddress) {
         alert('Access not granted yet. Please request permission.');
         return;
       }
 
+      // 2️⃣ Request backend to retrieve + decrypt the file
       const response = await fetch(
-        `http://localhost:3000/retrieve/${encodeURIComponent(file.filename)}`,
-        { headers: { 'x-aes-key': aesKey } }
+        `http://localhost:3000/files/retrieve/${encodeURIComponent(
+          file.filename
+        )}`,
+        {
+          headers: {
+            'x-wrapped-key': wrappedKey, // send the wrapped AES key
+            'x-patient-address': labAddress, // let backend unwrap
+          },
+        }
       );
 
-      const decryptedBlob = await response.blob();
-      const url = URL.createObjectURL(decryptedBlob);
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.statusText}`);
+      }
 
+      // 3️⃣ Convert backend response to Blob and create object URL
+      const fileBlob = await response.blob();
+      const url = URL.createObjectURL(fileBlob);
+
+      // 4️⃣ Navigate to file viewer with file info
       this.router.navigate(['/file-viewer'], {
-        state: { fileUrl: url, fileType: file.type, fileName: file.filename },
+        state: {
+          fileUrl: url,
+          fileType: file.type,
+          fileName: file.filename,
+        },
       });
     } catch (err) {
       console.error('View file error:', err);
       alert('Failed to view file');
+    }
+  }
+
+  displayWeiAsEther(wei: string) {
+    try {
+      const bn = BigInt(wei);
+      const WEI_PER_ETHER = BigInt(1_000_000_000_000_000_000);
+      const whole = bn / WEI_PER_ETHER;
+      const remainder = bn % WEI_PER_ETHER;
+      const decimal =
+        remainder === BigInt(0)
+          ? '0'
+          : remainder.toString().padStart(18, '0').slice(0, 6);
+      return `${whole}.${decimal} ETH`;
+    } catch {
+      return `${wei} wei`;
     }
   }
 }
