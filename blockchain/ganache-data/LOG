@@ -1,17 +1,18 @@
-2025/08/23-13:32:52.681 24dc Recovering log #140
-2025/08/23-13:32:52.691 24dc Level-0 table #146: started
-2025/08/23-13:32:52.724 24dc Level-0 table #146: 1731525 bytes OK
-2025/08/23-13:32:52.731 24dc Delete type=0 #140
-2025/08/23-13:32:52.732 24dc Delete type=3 #138
-2025/08/23-15:28:13.963 2e94 Compacting 1@0 + 4@1 files
-2025/08/23-15:28:14.004 2e94 Generated table #148@0: 6756 keys, 2130650 bytes
-2025/08/23-15:28:14.032 2e94 Generated table #149@0: 6327 keys, 2128099 bytes
-2025/08/23-15:28:14.067 2e94 Generated table #150@0: 4565 keys, 2119264 bytes
-2025/08/23-15:28:14.093 2e94 Generated table #151@0: 2664 keys, 1313829 bytes
-2025/08/23-15:28:14.093 2e94 Compacted 1@0 + 4@1 files => 7691842 bytes
-2025/08/23-15:28:14.101 2e94 compacted to: files[ 0 4 0 0 0 0 0 ]
-2025/08/23-15:28:14.102 2e94 Delete type=2 #141
-2025/08/23-15:28:14.102 2e94 Delete type=2 #142
-2025/08/23-15:28:14.102 2e94 Delete type=2 #143
-2025/08/23-15:28:14.103 2e94 Delete type=2 #144
-2025/08/23-15:28:14.103 2e94 Delete type=2 #146
+2025/08/25-21:45:13.439 1434 Recovering log #154
+2025/08/25-21:45:13.439 1434 Level-0 table #160: started
+2025/08/25-21:45:13.459 1434 Level-0 table #160: 498844 bytes OK
+2025/08/25-21:45:13.476 1434 Delete type=0 #154
+2025/08/25-21:45:13.476 1434 Delete type=3 #152
+2025/08/25-21:46:51.984 1eb8 Compacting 1@0 + 4@1 files
+2025/08/25-21:46:52.010 1eb8 Generated table #162@0: 6828 keys, 2123306 bytes
+2025/08/25-21:46:52.057 1eb8 Generated table #163@0: 6475 keys, 2123943 bytes
+2025/08/25-21:46:52.085 1eb8 Generated table #164@0: 4422 keys, 2120402 bytes
+2025/08/25-21:46:52.120 1eb8 Generated table #165@0: 4887 keys, 2124655 bytes
+2025/08/25-21:46:52.124 1eb8 Generated table #166@0: 32 keys, 38398 bytes
+2025/08/25-21:46:52.124 1eb8 Compacted 1@0 + 4@1 files => 8530704 bytes
+2025/08/25-21:46:52.126 1eb8 compacted to: files[ 0 5 0 0 0 0 0 ]
+2025/08/25-21:46:52.126 1eb8 Delete type=2 #155
+2025/08/25-21:46:52.127 1eb8 Delete type=2 #156
+2025/08/25-21:46:52.127 1eb8 Delete type=2 #157
+2025/08/25-21:46:52.128 1eb8 Delete type=2 #158
+2025/08/25-21:46:52.128 1eb8 Delete type=2 #160
